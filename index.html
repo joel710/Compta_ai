@@ -332,6 +332,177 @@
                     opacity: 0;
                 }
             }
+            /* ── Artifact card ── */
+            .artifact-card {
+                border: 1px solid #e3e2e0;
+                border-radius: 12px;
+                overflow: hidden;
+                margin: 16px 0;
+            }
+            .artifact-card-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 14px 18px;
+                background: #f4f3f1;
+                border-bottom: 1px solid #e3e2e0;
+            }
+            .artifact-open-btn {
+                padding: 6px 16px;
+                border-radius: 8px;
+                background: #000;
+                color: #fff;
+                font-size: 13px;
+                font-weight: 600;
+                font-family: Manrope, sans-serif;
+                border: none;
+                cursor: pointer;
+                transition: opacity 0.15s;
+            }
+            .artifact-open-btn:hover {
+                opacity: 0.75;
+            }
+            /* ── Artifact panel (slide-over) ── */
+            #artifact-panel {
+                position: fixed;
+                inset: 0;
+                z-index: 100;
+                display: flex;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 0.2s;
+            }
+            #artifact-panel.open {
+                pointer-events: auto;
+                opacity: 1;
+            }
+            #artifact-backdrop {
+                flex: 1;
+                background: rgba(0, 0, 0, 0.25);
+                cursor: pointer;
+            }
+            #artifact-drawer {
+                width: min(760px, 100vw);
+                background: #faf9f7;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                box-shadow: -4px 0 32px rgba(0, 0, 0, 0.12);
+                transform: translateX(100%);
+                transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            #artifact-panel.open #artifact-drawer {
+                transform: translateX(0);
+            }
+            #artifact-drawer-header {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 16px 20px;
+                border-bottom: 1px solid #e3e2e0;
+                flex-shrink: 0;
+            }
+            #artifact-drawer-title {
+                flex: 1;
+                font-size: 15px;
+                font-weight: 600;
+                font-family: Manrope, sans-serif;
+                color: #1a1c1b;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .artifact-action-btn {
+                padding: 6px 14px;
+                border-radius: 8px;
+                background: #efeeec;
+                color: #1a1c1b;
+                font-size: 12px;
+                font-weight: 600;
+                font-family: Manrope, sans-serif;
+                border: none;
+                cursor: pointer;
+                transition: background 0.15s;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+            }
+            .artifact-action-btn:hover {
+                background: #e3e2e0;
+            }
+            #artifact-body {
+                flex: 1;
+                overflow: hidden;
+            }
+            #artifact-body iframe {
+                width: 100%;
+                height: 100%;
+                border: none;
+            }
+            #artifact-body .artifact-md-view {
+                padding: 24px 28px;
+                overflow-y: auto;
+                height: 100%;
+                box-sizing: border-box;
+            }
+            #artifact-body .artifact-csv-view {
+                overflow: auto;
+                height: 100%;
+                padding: 16px;
+                box-sizing: border-box;
+            }
+            #artifact-body .artifact-csv-view table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 13px;
+                font-family: monospace;
+            }
+            #artifact-body .artifact-csv-view th {
+                background: #efeeec;
+                padding: 6px 10px;
+                text-align: left;
+                font-family: Manrope, sans-serif;
+                font-size: 12px;
+                font-weight: 700;
+                border-bottom: 2px solid #c4c7c7;
+                position: sticky;
+                top: 0;
+            }
+            #artifact-body .artifact-csv-view td {
+                padding: 5px 10px;
+                border-bottom: 1px solid #e3e2e0;
+            }
+            /* ── File chip ── */
+            .file-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 10px;
+                background: #efeeec;
+                border: 1px solid #c4c7c7;
+                border-radius: 20px;
+                font-size: 12px;
+                font-family: Manrope, sans-serif;
+                color: #444748;
+            }
+            .file-chip-remove {
+                cursor: pointer;
+                color: #747878;
+                font-size: 14px;
+                line-height: 1;
+                background: none;
+                border: none;
+                padding: 0;
+            }
+            .file-chip-remove:hover {
+                color: #ef4444;
+            }
+            #file-chips-area {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                padding: 0 10px 6px;
+            }
             /* Animation dots */
             @keyframes bounce-dot {
                 0%,
@@ -663,6 +834,11 @@
                                 <button
                                     class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-full transition-colors"
                                     title="Joindre un document"
+                                    onclick="
+                                        document
+                                            .getElementById('file-input')
+                                            .click()
+                                    "
                                 >
                                     <span class="material-symbols-outlined"
                                         >attach_file</span
@@ -710,6 +886,54 @@
         </main>
         <!-- /main -->
 
+        <!-- ═══════════════════════════ ARTIFACT PANEL ═══════════════════════════ -->
+        <div id="artifact-panel">
+            <div id="artifact-backdrop" onclick="closeArtifact()"></div>
+            <div id="artifact-drawer">
+                <div id="artifact-drawer-header">
+                    <span
+                        class="material-symbols-outlined text-on-surface-variant"
+                        style="font-size: 20px"
+                        >article</span
+                    >
+                    <span id="artifact-drawer-title">Artefact</span>
+                    <button
+                        class="artifact-action-btn"
+                        id="artifact-download-btn"
+                        onclick="downloadArtifact()"
+                    >
+                        <span
+                            class="material-symbols-outlined"
+                            style="font-size: 16px"
+                            >download</span
+                        >
+                        Télécharger
+                    </button>
+                    <button
+                        class="artifact-action-btn"
+                        onclick="closeArtifact()"
+                    >
+                        <span
+                            class="material-symbols-outlined"
+                            style="font-size: 16px"
+                            >close</span
+                        >
+                    </button>
+                </div>
+                <div id="artifact-body"></div>
+            </div>
+        </div>
+        <!-- Zone de chips fichiers (attachments) -->
+        <div id="file-chips-area" style="display: none"></div>
+        <!-- Input file caché -->
+        <input
+            type="file"
+            id="file-input"
+            style="display: none"
+            accept=".csv,.xlsx,.xls,.docx,.doc,.pdf,.txt,.png,.jpg,.jpeg,.webp"
+            multiple
+        />
+
         <!-- ═══════════════════════════ JAVASCRIPT ═══════════════════════════ -->
         <script>
             /* ── Refs ── */
@@ -738,6 +962,11 @@
             };
             let streamRawText = ""; // buffer du texte en cours de streaming
 
+            // ── Artifact registry ──
+            const artifactRegistry = {};
+            let currentArtifact = null;
+            const pendingFiles = []; // fichiers attachés en attente d'envoi
+
             /* ══════════════════════════════════════════
          loadCompanyData — remplit le sidebar et le titre
       ══════════════════════════════════════════ */
@@ -758,7 +987,25 @@
                     `Bonjour — que puis-je analyser pour ${data.entreprise} ?`;
             }
 
-            function formatK(n) {
+            function formatK(n, currency = "FCFA") {
+                if (currency === "FCFA") {
+                    // Convertir EUR → FCFA (taux fixe BCEAO)
+                    const fcfa = Math.round(n * 655.957);
+                    if (fcfa >= 1_000_000_000)
+                        return (
+                            (fcfa / 1_000_000_000)
+                                .toFixed(1)
+                                .replace(".", ",") + " Mrd FCFA"
+                        );
+                    if (fcfa >= 1_000_000)
+                        return (
+                            (fcfa / 1_000_000).toFixed(1).replace(".", ",") +
+                            " M FCFA"
+                        );
+                    if (fcfa >= 1_000)
+                        return Math.round(fcfa / 1_000) + " k FCFA";
+                    return fcfa.toLocaleString("fr-FR") + " FCFA";
+                }
                 if (n >= 1e6) return (n / 1e6).toFixed(1) + "M€";
                 if (n >= 1e3) return Math.round(n / 1e3) + "k€";
                 return n.toLocaleString("fr-FR") + "€";
@@ -799,6 +1046,26 @@
                             kind: "insight",
                             insightType: type,
                             content: content.trim(),
+                        };
+                        return `NUMERA_PLACEHOLDER_${id}_END`;
+                    },
+                );
+
+                // Artifacts
+                text = text.replace(
+                    /<artifact\s+type="([^"]+)"\s+title="([^"]*)">[\s\S]*?<\/artifact>/g,
+                    (m, type, title) => {
+                        const id = `artifact_${Date.now()}_${idCounter++}`;
+                        // extraire le contenu entre les balises
+                        const content = m
+                            .replace(/^<artifact[^>]*>/, "")
+                            .replace(/<\/artifact>$/, "")
+                            .trim();
+                        specs[id] = {
+                            kind: "artifact",
+                            artifactType: type,
+                            title,
+                            content,
                         };
                         return `NUMERA_PLACEHOLDER_${id}_END`;
                     },
@@ -848,6 +1115,35 @@
             <div class="flex items-start gap-3 my-3 p-4 rounded-xl bg-surface-container border border-surface-variant">
               <span class="material-symbols-outlined ${color} shrink-0 mt-0.5" style="font-variation-settings:'FILL' 1">${icon}</span>
               <div class="font-body-md text-on-surface">${inlineHtml}</div>
+            </div>`;
+                }
+
+                if (spec.kind === "artifact") {
+                    // Stocker dans le registre global pour openArtifact()
+                    artifactRegistry[id] = spec;
+                    const iconMap = {
+                        html: "web",
+                        markdown: "description",
+                        csv: "table_chart",
+                    };
+                    const icon = iconMap[spec.artifactType] || "article";
+                    const typeLabel = {
+                        html: "Document HTML",
+                        markdown: "Document Markdown",
+                        csv: "Données CSV",
+                    };
+                    return `
+            <div class="artifact-card">
+              <div class="artifact-card-header">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <span class="material-symbols-outlined" style="color:#506071;font-size:22px">${icon}</span>
+                  <div>
+                    <div style="font-size:14px;font-weight:600;color:#1a1c1b;font-family:Manrope,sans-serif">${escapeHtml(spec.title)}</div>
+                    <div style="font-size:11px;color:#747878;font-family:Manrope,sans-serif;margin-top:2px">${typeLabel[spec.artifactType] || spec.artifactType.toUpperCase()}</div>
+                  </div>
+                </div>
+                <button class="artifact-open-btn" onclick="openArtifact('${id}')">Ouvrir</button>
+              </div>
             </div>`;
                 }
 
@@ -1099,6 +1395,189 @@
             }
 
             /* ══════════════════════════════════════════
+         ARTIFACT FUNCTIONS
+      ══════════════════════════════════════════ */
+            function openArtifact(id) {
+                const spec = artifactRegistry[id];
+                if (!spec) return;
+                currentArtifact = spec;
+
+                document.getElementById("artifact-drawer-title").textContent =
+                    spec.title;
+
+                const body = document.getElementById("artifact-body");
+                body.innerHTML = "";
+
+                if (spec.artifactType === "html") {
+                    const iframe = document.createElement("iframe");
+                    iframe.sandbox = "allow-scripts allow-same-origin";
+                    iframe.srcdoc = spec.content;
+                    body.appendChild(iframe);
+                } else if (spec.artifactType === "markdown") {
+                    const div = document.createElement("div");
+                    div.className = "artifact-md-view prose";
+                    div.innerHTML = marked.parse(spec.content, {
+                        gfm: true,
+                        breaks: true,
+                    });
+                    body.appendChild(div);
+                } else if (spec.artifactType === "csv") {
+                    const lines = spec.content
+                        .split("\n")
+                        .filter((l) => l.trim());
+                    const sep = lines[0]?.includes(";") ? ";" : ",";
+                    const headers =
+                        lines[0]
+                            ?.split(sep)
+                            .map((h) => h.replace(/^"|"$/g, "").trim()) || [];
+                    const rows = lines
+                        .slice(1)
+                        .map((l) =>
+                            l
+                                .split(sep)
+                                .map((v) => v.replace(/^"|"$/g, "").trim()),
+                        );
+                    const wrapper = document.createElement("div");
+                    wrapper.className = "artifact-csv-view";
+                    const table = document.createElement("table");
+                    table.innerHTML = `<thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+          <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+                    wrapper.appendChild(table);
+                    body.appendChild(wrapper);
+                } else {
+                    body.innerHTML = `<div class="artifact-md-view prose">${escapeHtml(spec.content)}</div>`;
+                }
+
+                document.getElementById("artifact-panel").classList.add("open");
+            }
+
+            function closeArtifact() {
+                document
+                    .getElementById("artifact-panel")
+                    .classList.remove("open");
+            }
+
+            function downloadArtifact() {
+                if (!currentArtifact) return;
+                const extMap = { html: ".html", markdown: ".md", csv: ".csv" };
+                const ext = extMap[currentArtifact.artifactType] || ".txt";
+                const mime =
+                    currentArtifact.artifactType === "html"
+                        ? "text/html"
+                        : currentArtifact.artifactType === "csv"
+                          ? "text/csv"
+                          : "text/markdown";
+                const blob = new Blob([currentArtifact.content], {
+                    type: mime,
+                });
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download =
+                    (currentArtifact.title || "artefact").replace(
+                        /[^a-z0-9_\-]/gi,
+                        "_",
+                    ) + ext;
+                a.click();
+                URL.revokeObjectURL(a.href);
+            }
+
+            /* ══════════════════════════════════════════
+         FILE UPLOAD
+      ══════════════════════════════════════════ */
+            function initFileUpload() {
+                const fileInput = document.getElementById("file-input");
+                const chipsArea = document.getElementById("file-chips-area");
+
+                fileInput.addEventListener("change", async () => {
+                    for (const file of fileInput.files) {
+                        await attachFile(file);
+                    }
+                    fileInput.value = "";
+                });
+
+                // Placer chipsArea à l'intérieur du glass-panel, au-dessus du textarea
+                const glasspanel = document.querySelector(".glass-panel");
+                if (glasspanel) {
+                    glasspanel.insertBefore(chipsArea, glasspanel.firstChild);
+                }
+            }
+
+            async function attachFile(file) {
+                const chipsArea = document.getElementById("file-chips-area");
+                chipsArea.style.display = "flex";
+
+                const chip = document.createElement("div");
+                chip.className = "file-chip";
+                chip.innerHTML = `
+          <span class="material-symbols-outlined" style="font-size:14px">attach_file</span>
+          <span>${escapeHtml(file.name)}</span>
+          <button class="file-chip-remove" onclick="removeFile('${escapeHtml(file.name)}', this.closest('.file-chip'))">×</button>`;
+                chipsArea.appendChild(chip);
+
+                // Lire le fichier en base64 et uploader
+                const base64 = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) =>
+                        resolve(e.target.result.split(",")[1]);
+                    reader.readAsDataURL(file);
+                });
+
+                try {
+                    const res = await fetch("/v1/upload", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            filename: file.name,
+                            mimeType: file.type,
+                            content: base64,
+                        }),
+                    });
+                    const data = await res.json();
+                    pendingFiles.push({ filename: file.name, parsed: data });
+                    chip.style.borderColor = "#10b981";
+                } catch {
+                    chip.style.borderColor = "#ef4444";
+                    chip.title = "Erreur d'upload";
+                }
+            }
+
+            function removeFile(name, chipEl) {
+                const idx = pendingFiles.findIndex((f) => f.filename === name);
+                if (idx !== -1) pendingFiles.splice(idx, 1);
+                chipEl?.remove();
+                const chipsArea = document.getElementById("file-chips-area");
+                if (chipsArea && chipsArea.children.length === 0) {
+                    chipsArea.style.display = "none";
+                }
+            }
+
+            function buildFileContext() {
+                if (pendingFiles.length === 0) return "";
+                const parts = pendingFiles.map((f) => {
+                    const d = f.parsed;
+                    if (d.error)
+                        return `[Fichier: ${f.filename} — Erreur: ${d.error}]`;
+                    if (d.type === "csv")
+                        return `[Fichier CSV: ${f.filename} — ${d.row_count} lignes, colonnes: ${d.headers?.join(", ")}\nPremières lignes:\n${JSON.stringify(d.rows?.slice(0, 5))}]`;
+                    if (d.type === "xlsx")
+                        return `[Fichier Excel: ${f.filename} — Feuilles: ${d.sheet_names?.join(", ")}\nDonnées:\n${JSON.stringify(d.sheets)}]`.slice(
+                            0,
+                            8000,
+                        );
+                    if (
+                        d.type === "pdf" ||
+                        d.type === "docx" ||
+                        d.type === "text"
+                    )
+                        return `[Fichier ${d.type.toUpperCase()}: ${f.filename}\n${d.text?.slice(0, 6000)}]`;
+                    if (d.type === "image")
+                        return `[Image: ${f.filename} (${d.size_kb} KB) — format base64 disponible pour analyse visuelle]`;
+                    return `[Fichier: ${f.filename}]`;
+                });
+                return "\n\n---\n**Documents joints :**\n" + parts.join("\n\n");
+            }
+
+            /* ══════════════════════════════════════════
          sendMessage
       ══════════════════════════════════════════ */
             async function sendMessage() {
@@ -1113,7 +1592,17 @@
                 chatArea.classList.remove("hidden");
                 chatArea.classList.add("flex");
 
-                conversationHistory.push({ role: "user", content: text });
+                const fileCtx = buildFileContext();
+                const fullContent = text + fileCtx;
+                conversationHistory.push({
+                    role: "user",
+                    content: fullContent,
+                });
+                // Vider les fichiers attachés après envoi
+                pendingFiles.length = 0;
+                document.getElementById("file-chips-area").innerHTML = "";
+                document.getElementById("file-chips-area").style.display =
+                    "none";
                 addMessage("user", text);
                 input.value = "";
                 input.style.height = "auto";
@@ -1271,6 +1760,7 @@
             });
 
             // Charger les données de l'entreprise au démarrage
+            initFileUpload();
             loadCompanyData().catch(() => {});
 
             input.focus();
