@@ -1,0 +1,681 @@
+{
+  "entreprise": "TechInnov SARL",
+  "siret": "852 369 147 00012",
+  "code_ape": "6201Z",
+  "forme_juridique": "SARL",
+  "capital_social": 50000,
+  "date_cloture": "2025-12-31",
+  "date_ouverture": "2025-01-01",
+  "devise": "EUR",
+  "dirigeant": "Marie Dupont",
+  "expert_comptable": "Cabinet Martin & Associés",
+
+  "bilan_actif": {
+    "total_actif": 385600,
+    "actif_immobilise": {
+      "total": 123500,
+      "immobilisations_incorporelles": {
+        "total_brut": 45000,
+        "amortissements": 15000,
+        "total_net": 30000,
+        "details": {
+          "fonds_commercial": { "brut": 25000, "net": 25000 },
+          "logiciels": { "brut": 20000, "amortissements": 15000, "net": 5000 }
+        }
+      },
+      "immobilisations_corporelles": {
+        "total_brut": 108500,
+        "amortissements": 32000,
+        "total_net": 76500,
+        "details": {
+          "materiel_informatique": { "brut": 35000, "amortissements": 12000, "net": 23000 },
+          "mobilier_bureau": { "brut": 28500, "amortissements": 8500, "net": 20000 },
+          "materiel_transport": { "brut": 45000, "amortissements": 11500, "net": 33500 }
+        }
+      },
+      "immobilisations_financieres": {
+        "total_net": 17000,
+        "details": {
+          "depots_cautionnements": { "net": 12000 },
+          "titres_participation": { "net": 5000 }
+        }
+      }
+    },
+    "actif_circulant": {
+      "total": 258600,
+      "stocks": {
+        "total_net": 22000,
+        "details": {
+          "matieres_premieres": 8500,
+          "produits_finis": 13500
+        }
+      },
+      "creances": {
+        "total_net": 168200,
+        "details": {
+          "clients": { "brut": 152000, "provisions": 3800, "net": 148200 },
+          "avoirs_a_recevoir": 8000,
+          "tva_deductible": 12000
+        }
+      },
+      "disponibilites": {
+        "total": 68400,
+        "details": {
+          "banque_sg": 45300,
+          "banque_bp": 18600,
+          "caisse": 4500
+        }
+      }
+    },
+    "charges_constatees_avance": 3500
+  },
+
+  "bilan_passif": {
+    "total_passif": 385600,
+    "capitaux_propres": {
+      "total": 142800,
+      "details": {
+        "capital_social": 50000,
+        "reserve_legale": 5000,
+        "autres_reserves": 18000,
+        "report_a_nouveau": 12000,
+        "resultat_exercice": 57800,
+        "subventions_investissement": 0
+      }
+    },
+    "provisions": {
+      "total": 15000,
+      "details": {
+        "provisions_risques": 10000,
+        "provisions_charges": 5000
+      }
+    },
+    "dettes": {
+      "total": 227800,
+      "details": {
+        "emprunts_bancaires": 85000,
+        "decouverts": 0,
+        "fournisseurs": {
+          "total": 92300,
+          "details": {
+            "fournisseurs_france": 78500,
+            "fournisseurs_ue": 13800
+          }
+        },
+        "dettes_fiscales_sociales": {
+          "total": 48500,
+          "details": {
+            "tva_a_decaisser": 15200,
+            "is_dettes": 12300,
+            "charges_sociales": 16800,
+            "salaires_nets": 4200
+          }
+        },
+        "autres_dettes": 2000
+      }
+    },
+    "produits_constates_avance": 0
+  },
+
+  "compte_resultat": {
+    "total_produits": 785400,
+    "total_charges": 727600,
+    "resultat_net": 57800,
+    "produits_exploitation": {
+      "total": 752000,
+      "details": {
+        "prestations_services": {
+          "total": 698000,
+          "details": {
+            "developpement_logiciel": 425000,
+            "conseil_informatique": 198000,
+            "maintenance": 75000
+          }
+        },
+        "produits_activites_annexes": 32000,
+        "subventions_exploitation": 15000,
+        "reprise_provisions": 5000,
+        "transfert_charges": 2000
+      }
+    },
+    "produits_financiers": {
+      "total": 3400,
+      "details": {
+        "interets_parts_sociales": 1200,
+        "produits_vmp": 2200
+      }
+    },
+    "produits_exceptionnels": {
+      "total": 30000,
+      "details": {
+        "cession_immobilisation": 28000,
+        "autres_produits_exceptionnels": 2000
+      }
+    },
+    "charges_exploitation": {
+      "total": 695200,
+      "details": {
+        "achats_services_externes": {
+          "total": 268500,
+          "details": {
+            "sous_traitance": 145000,
+            "locations_immobilieres": 36000,
+            "entretien": 12000,
+            "assurances": 8500,
+            "honoraires": {
+              "total": 38000,
+              "details": {
+                "expert_comptable": 18000,
+                "avocat": 12000,
+                "autres_conseils": 8000
+              }
+            },
+            "publicite": 15000,
+            "deplacements": 9500,
+            "frais_telecom": {
+              "total": 4500,
+              "details": {
+                "internet": 2800,
+                "telephonie": 1700
+              }
+            }
+          }
+        },
+        "impots_taxes": 18500,
+        "salaires_bruts": {
+          "total": 285000,
+          "details": {
+            "dirigeant": 75000,
+            "developpeurs": {
+              "total": 156000,
+              "details": {
+                "seniors": 108000,
+                "juniors": 48000
+              }
+            },
+            "commercial": 42000,
+            "administratif": {
+              "total": 12000,
+              "details": {
+                "comptable_interne": 12000
+              }
+            }
+          }
+        },
+        "charges_sociales_patronales": 95000,
+        "dotations_amortissements": 23200,
+        "autres_charges": 5000
+      }
+    },
+    "charges_financieres": {
+      "total": 12400,
+      "details": {
+        "interets_emprunts": 11200,
+        "agios_bancaires": 1200
+      }
+    },
+    "charges_exceptionnelles": {
+      "total": 20000,
+      "details": {
+        "vnc_elements_actif_cedes": 18500,
+        "amendes_fiscales": 1500
+      }
+    }
+  },
+
+  "ratios": {
+    "marge_brute": { "valeur": 483500, "pourcentage_ca": 64.1 },
+    "excedent_brut_exploitation": { "valeur": 65800, "pourcentage_ca": 8.7 },
+    "resultat_net_part_ca": { "pourcentage": 7.7 },
+    "capacite_autofinancement": { "valeur": 86000 },
+    "fonds_roulement": { "valeur": 125600 },
+    "besoin_fonds_roulement": { "valeur": 97800 },
+    "tresorerie_nette": { "valeur": 27800 },
+    "ratio_endettement": { "pourcentage": 32.5 },
+    "ratio_autonomie_financiere": { "pourcentage": 42.8 },
+    "ratio_liquidite_generale": { "valeur": 1.54 },
+    "delai_reglement_clients": { "jours": 68 },
+    "delai_reglement_fournisseurs": { "jours": 45 },
+    "rotation_stocks": { "jours": 12 }
+  },
+
+  "ecritures_journal": [
+    {
+      "date": "2025-01-05",
+      "piece": "F001-2025",
+      "libelle": "Facture maintenance site web - Client DigitalCorp",
+      "compte_debit": "411",
+      "compte_credit": "706",
+      "montant": 12500,
+      "tva": 2500,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-01-15",
+      "piece": "F002-2025",
+      "libelle": "Développement application mobile - Client FinTech Pro",
+      "compte_debit": "411",
+      "compte_credit": "704",
+      "montant": 35000,
+      "tva": 7000,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-01-31",
+      "piece": "PAYE-01",
+      "libelle": "Salaires janvier 2025",
+      "compte_debit": "641",
+      "compte_credit": "421",
+      "montant": 23750,
+      "journal": "Paie"
+    },
+    {
+      "date": "2025-01-31",
+      "piece": "PAYE-01-C",
+      "libelle": "Charges sociales janvier 2025",
+      "compte_debit": "645",
+      "compte_credit": "431",
+      "montant": 7917,
+      "journal": "Paie"
+    },
+    {
+      "date": "2025-02-03",
+      "piece": "FAC-2025-0045",
+      "libelle": "Achat matériel serveur Dell",
+      "compte_debit": "2183",
+      "compte_credit": "401",
+      "montant": 8500,
+      "tva": 1700,
+      "journal": "Achats"
+    },
+    {
+      "date": "2025-02-14",
+      "piece": "F003-2025",
+      "libelle": "Conseil architecture cloud - Client DataSystem",
+      "compte_debit": "411",
+      "compte_credit": "704",
+      "montant": 28000,
+      "tva": 5600,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-02-20",
+      "piece": "FAC-AWS-02",
+      "libelle": "Facture AWS infrastructure cloud",
+      "compte_debit": "611",
+      "compte_credit": "401",
+      "montant": 4200,
+      "tva": 840,
+      "journal": "Achats"
+    },
+    {
+      "date": "2025-03-01",
+      "piece": "F004-2025",
+      "libelle": "Audit cybersécurité - Client SecureNet",
+      "compte_debit": "411",
+      "compte_credit": "704",
+      "montant": 42000,
+      "tva": 8400,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-03-15",
+      "piece": "LOYER-Q1",
+      "libelle": "Loyer bureau Q1 2025",
+      "compte_debit": "613",
+      "compte_credit": "401",
+      "montant": 9000,
+      "tva": 1800,
+      "journal": "Achats"
+    },
+    {
+      "date": "2025-03-31",
+      "piece": "PAYE-03",
+      "libelle": "Salaires mars 2025",
+      "compte_debit": "641",
+      "compte_credit": "421",
+      "montant": 23750,
+      "journal": "Paie"
+    },
+    {
+      "date": "2025-04-10",
+      "piece": "F005-2025",
+      "libelle": "Refonte SI - Client PharmaPlus",
+      "compte_debit": "411",
+      "compte_credit": "704",
+      "montant": 65000,
+      "tva": 13000,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-04-22",
+      "piece": "HONO-CAC",
+      "libelle": "Honoraires expert-comptable T1",
+      "compte_debit": "622",
+      "compte_credit": "401",
+      "montant": 4500,
+      "journal": "Achats"
+    },
+    {
+      "date": "2025-05-01",
+      "piece": "F006-2025",
+      "libelle": "Migration cloud - Client LogiTrans",
+      "compte_debit": "411",
+      "compte_credit": "704",
+      "montant": 38000,
+      "tva": 7600,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-05-15",
+      "piece": "EMPRUNT",
+      "libelle": "Remboursement emprunt bancaire - échéance",
+      "compte_debit": "164",
+      "compte_credit": "512",
+      "montant": 3500,
+      "journal": "Banque"
+    },
+    {
+      "date": "2025-06-10",
+      "piece": "F007-2025",
+      "libelle": "DevOps consulting - Client E-ComExpress",
+      "compte_debit": "411",
+      "compte_credit": "704",
+      "montant": 52000,
+      "tva": 10400,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-06-30",
+      "piece": "PAYE-06",
+      "libelle": "Salaires juin 2025",
+      "compte_debit": "641",
+      "compte_credit": "421",
+      "montant": 23750,
+      "journal": "Paie"
+    },
+    {
+      "date": "2025-07-10",
+      "piece": "F008-2025",
+      "libelle": "Data engineering - Client BigData Corp",
+      "compte_debit": "411",
+      "compte_credit": "704",
+      "montant": 48000,
+      "tva": 9600,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-07-30",
+      "piece": "ASSUR-2025",
+      "libelle": "Prime assurance RC professionnelle annuelle",
+      "compte_debit": "616",
+      "compte_credit": "401",
+      "montant": 8500,
+      "journal": "Achats"
+    },
+    {
+      "date": "2025-08-05",
+      "piece": "F009-2025",
+      "libelle": "Formation DevOps - Client EduTech",
+      "compte_debit": "411",
+      "compte_credit": "704",
+      "montant": 18000,
+      "tva": 3600,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-09-15",
+      "piece": "F010-2025",
+      "libelle": "Architecture microservices - Client RetailBot",
+      "compte_debit": "411",
+      "compte_credit": "704",
+      "montant": 72000,
+      "tva": 14400,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-09-30",
+      "piece": "PAYE-09",
+      "libelle": "Salaires septembre 2025",
+      "compte_debit": "641",
+      "compte_credit": "421",
+      "montant": 23750,
+      "journal": "Paie"
+    },
+    {
+      "date": "2025-10-10",
+      "piece": "F011-2025",
+      "libelle": "API développement - Client FinStart",
+      "compte_debit": "411",
+      "compte_credit": "704",
+      "montant": 31000,
+      "tva": 6200,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-10-20",
+      "piece": "SALON-TECH",
+      "libelle": "Participation salon VivaTech 2025",
+      "compte_debit": "623",
+      "compte_credit": "401",
+      "montant": 12000,
+      "tva": 2400,
+      "journal": "Achats"
+    },
+    {
+      "date": "2025-11-12",
+      "piece": "F012-2025",
+      "libelle": "Sécurité cloud - Client HealthData",
+      "compte_debit": "411",
+      "compte_credit": "704",
+      "montant": 56000,
+      "tva": 11200,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-11-30",
+      "piece": "PAYE-11",
+      "libelle": "Salaires novembre 2025",
+      "compte_debit": "641",
+      "compte_credit": "421",
+      "montant": 23750,
+      "journal": "Paie"
+    },
+    {
+      "date": "2025-12-15",
+      "piece": "F013-2025",
+      "libelle": "Maintenance et support annuel - Client CorpSecure",
+      "compte_debit": "411",
+      "compte_credit": "706",
+      "montant": 30000,
+      "tva": 6000,
+      "journal": "Ventes"
+    },
+    {
+      "date": "2025-12-31",
+      "piece": "AMORT-2025",
+      "libelle": "Dotation aux amortissements exercice 2025",
+      "compte_debit": "681",
+      "compte_credit": "2818",
+      "montant": 23200,
+      "journal": "OD"
+    },
+    {
+      "date": "2025-12-31",
+      "piece": "PAYE-12",
+      "libelle": "Salaires décembre 2025",
+      "compte_debit": "641",
+      "compte_credit": "421",
+      "montant": 23750,
+      "journal": "Paie"
+    }
+  ],
+
+  "grand_livre": {
+    "411": {
+      "nom": "Clients",
+      "solde_debut": 32000,
+      "mouvements_debit": 752000,
+      "mouvements_credit": 635800,
+      "solde_fin": 148200
+    },
+    "704": {
+      "nom": "Prestations de services",
+      "solde_debut": 0,
+      "mouvements_debit": 0,
+      "mouvements_credit": 698000,
+      "solde_fin": 698000
+    },
+    "706": {
+      "nom": "Produits des activités annexes",
+      "solde_debut": 0,
+      "mouvements_debit": 0,
+      "mouvements_credit": 42500,
+      "solde_fin": 42500
+    },
+    "512": {
+      "nom": "Banque",
+      "solde_debut": 38200,
+      "mouvements_debit": 720000,
+      "mouvements_credit": 689800,
+      "solde_fin": 68400
+    },
+    "641": {
+      "nom": "Salaires bruts",
+      "solde_debut": 0,
+      "mouvements_debit": 285000,
+      "mouvements_credit": 0,
+      "solde_fin": 285000
+    },
+    "645": {
+      "nom": "Charges sociales patronales",
+      "solde_debut": 0,
+      "mouvements_debit": 95000,
+      "mouvements_credit": 0,
+      "solde_fin": 95000
+    },
+    "401": {
+      "nom": "Fournisseurs",
+      "solde_debut": 18500,
+      "mouvements_debit": 294700,
+      "mouvements_credit": 368500,
+      "solde_fin": 92300
+    },
+    "613": {
+      "nom": "Locations",
+      "solde_debut": 0,
+      "mouvements_debit": 36000,
+      "mouvements_credit": 0,
+      "solde_fin": 36000
+    },
+    "164": {
+      "nom": "Emprunts bancaires",
+      "solde_debut": 113500,
+      "mouvements_debit": 28500,
+      "mouvements_credit": 0,
+      "solde_fin": 85000
+    },
+    "681": {
+      "nom": "Dotations aux amortissements",
+      "solde_debut": 0,
+      "mouvements_debit": 23200,
+      "mouvements_credit": 0,
+      "solde_fin": 23200
+    },
+    "622": {
+      "nom": "Honoraires",
+      "solde_debut": 0,
+      "mouvements_debit": 38000,
+      "mouvements_credit": 0,
+      "solde_fin": 38000
+    },
+    "623": {
+      "nom": "Publicité, relations publiques",
+      "solde_debut": 0,
+      "mouvements_debit": 27000,
+      "mouvements_credit": 0,
+      "solde_fin": 27000
+    },
+    "611": {
+      "nom": "Sous-traitance générale",
+      "solde_debut": 0,
+      "mouvements_debit": 149200,
+      "mouvements_credit": 0,
+      "solde_fin": 149200
+    },
+    "616": {
+      "nom": "Primes d'assurance",
+      "solde_debit": 0,
+      "mouvements_debit": 8500,
+      "mouvements_credit": 0,
+      "solde_fin": 8500
+    },
+    "661": {
+      "nom": "Charges d'intérêts",
+      "solde_debut": 0,
+      "mouvements_debit": 12400,
+      "mouvements_credit": 0,
+      "solde_fin": 12400
+    }
+  },
+
+  "budget_vs_reel": {
+    "produits": {
+      "budget": 720000,
+      "reel": 785400,
+      "ecart": 65400,
+      "ecart_pourcentage": 9.1
+    },
+    "charges": {
+      "budget": 680000,
+      "reel": 727600,
+      "ecart": 47600,
+      "ecart_pourcentage": 7.0
+    },
+    "resultat": {
+      "budget": 40000,
+      "reel": 57800,
+      "ecart": 17800,
+      "ecart_pourcentage": 44.5
+    }
+  },
+
+  "clients_principaux": [
+    { "nom": "RetailBot", "ca": 72000, "secteur": "Retail Tech", "encours": 25000 },
+    { "nom": "PharmaPlus", "ca": 65000, "secteur": "Santé", "encours": 12000 },
+    { "nom": "HealthData", "ca": 56000, "secteur": "Santé", "encours": 34000 },
+    { "nom": "E-ComExpress", "ca": 52000, "secteur": "E-commerce", "encours": 8000 },
+    { "nom": "BigData Corp", "ca": 48000, "secteur": "Data", "encours": 22000 },
+    { "nom": "SecureNet", "ca": 42000, "secteur": "Cybersécurité", "encours": 0 },
+    { "nom": "LogiTrans", "ca": 38000, "secteur": "Logistique", "encours": 15000 },
+    { "nom": "FinTech Pro", "ca": 35000, "secteur": "Finance", "encours": 5000 },
+    { "nom": "FinStart", "ca": 31000, "secteur": "Finance", "encours": 18000 },
+    { "nom": "CorpSecure", "ca": 30000, "secteur": "Cybersécurité", "encours": 15000 }
+  ],
+
+  "tresorerie_mensuelle": [
+    { "mois": "Janvier", "entrees": 52000, "sorties": 38500, "solde": 51700 },
+    { "mois": "Février", "entrees": 48000, "sorties": 42000, "solde": 57700 },
+    { "mois": "Mars", "entrees": 78000, "sorties": 56000, "solde": 79700 },
+    { "mois": "Avril", "entrees": 95000, "sorties": 62000, "solde": 112700 },
+    { "mois": "Mai", "entrees": 58000, "sorties": 48500, "solde": 122200 },
+    { "mois": "Juin", "entrees": 80000, "sorties": 71000, "solde": 131200 },
+    { "mois": "Juillet", "entrees": 72000, "sorties": 55000, "solde": 148200 },
+    { "mois": "Août", "entrees": 35000, "sorties": 42000, "solde": 141200 },
+    { "mois": "Septembre", "entrees": 95000, "sorties": 68000, "solde": 168200 },
+    { "mois": "Octobre", "entrees": 55000, "sorties": 59000, "solde": 164200 },
+    { "mois": "Novembre", "entrees": 80000, "sorties": 72000, "solde": 172200 },
+    { "mois": "Décembre", "entrees": 62000, "sorties": 165800, "solde": 68400 }
+  ],
+
+  "immobilisations": [
+    { "designation": "Serveurs Dell PowerEdge", "date_acquisition": "2023-06-15", "valeur_acquisition": 18000, "duree_amortissement": 5, "amortissement_annuel": 3600, "vnc": 9000 },
+    { "designation": "Postes de travail MacBook Pro x4", "date_acquisition": "2024-02-10", "valeur_acquisition": 12000, "duree_amortissement": 3, "amortissement_annuel": 4000, "vnc": 4667 },
+    { "designation": "Licences Microsoft 365", "date_acquisition": "2024-01-01", "valeur_acquisition": 8000, "duree_amortissement": 2, "amortissement_annuel": 4000, "vnc": 500 },
+    { "designation": "Mobilier bureau open space", "date_acquisition": "2023-09-01", "valeur_acquisition": 16500, "duree_amortissement": 7, "amortissement_annuel": 2357, "vnc": 11286 },
+    { "designation": "Véhicule de fonction Tesla Model 3", "date_acquisition": "2024-06-20", "valeur_acquisition": 45000, "duree_amortissement": 5, "amortissement_annuel": 9000, "vnc": 33500 },
+    { "designation": "Licence IDE JetBrains x5", "date_acquisition": "2025-01-05", "valeur_acquisition": 3500, "duree_amortissement": 2, "amortissement_annuel": 1750, "vnc": 1750 },
+    { "designation": "Écrans Dell 27\" x6", "date_acquisition": "2025-01-10", "valeur_acquisition": 2500, "duree_amortissement": 3, "amortissement_annuel": 833, "vnc": 1667 },
+    { "designation": "Serveur NAS Synology", "date_acquisition": "2025-03-15", "valeur_acquisition": 3500, "duree_amortissement": 4, "amortissement_annuel": 875, "vnc": 2625 }
+  ]
+}

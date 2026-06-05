@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Numera — IA Comptable</title>
+
+        <!-- CDN Dependencies -->
+        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;500;600&display=swap"
+            rel="stylesheet"
+        />
+
+        <script>
+            tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        colors: {
+                            "on-secondary-fixed": "#0c1d2b",
+                            "secondary-container": "#d3e4f8",
+                            "on-primary": "#ffffff",
+                            "on-tertiary": "#ffffff",
+                            "on-secondary-fixed-variant": "#394858",
+                            "tertiary-fixed-dim": "#add461",
+                            "on-error": "#ffffff",
+                            "on-primary-fixed": "#1c1b1b",
+                            "on-error-container": "#93000a",
+                            "primary-container": "#1c1b1b",
+                            "surface-container": "#efeeec",
+                            background: "#faf9f7",
+                            "on-surface": "#1a1c1b",
+                            "on-tertiary-container": "#6c8f24",
+                            "on-primary-fixed-variant": "#474746",
+                            "on-secondary-container": "#566677",
+                            tertiary: "#000000",
+                            "on-primary-container": "#858383",
+                            "on-background": "#1a1c1b",
+                            "surface-container-high": "#e9e8e6",
+                            "outline-variant": "#c4c7c7",
+                            "inverse-surface": "#2f3130",
+                            "surface-variant": "#e3e2e0",
+                            outline: "#747878",
+                            "on-tertiary-fixed-variant": "#364e00",
+                            "secondary-fixed": "#d3e4f8",
+                            "primary-fixed": "#e5e2e1",
+                            error: "#ba1a1a",
+                            "secondary-fixed-dim": "#b8c8db",
+                            "tertiary-fixed": "#c8f17a",
+                            "surface-dim": "#dadad8",
+                            "primary-fixed-dim": "#c8c6c5",
+                            "on-surface-variant": "#444748",
+                            "tertiary-container": "#131f00",
+                            secondary: "#506071",
+                            "surface-container-low": "#f4f3f1",
+                            surface: "#faf9f7",
+                            "on-tertiary-fixed": "#131f00",
+                            "surface-bright": "#faf9f7",
+                            "surface-container-lowest": "#ffffff",
+                            primary: "#000000",
+                            "surface-tint": "#5f5e5e",
+                            "surface-container-highest": "#e3e2e0",
+                            "inverse-on-surface": "#f1f1ef",
+                            "on-secondary": "#ffffff",
+                            "inverse-primary": "#c8c6c5",
+                            "error-container": "#ffdad6",
+                        },
+                        borderRadius: {
+                            DEFAULT: "0.25rem",
+                            lg: "0.5rem",
+                            xl: "0.75rem",
+                            full: "9999px",
+                        },
+                        spacing: {
+                            "margin-md": "32px",
+                            "margin-lg": "64px",
+                            "margin-sm": "16px",
+                            gutter: "24px",
+                            "container-max-width": "800px",
+                            "stack-gap": "12px",
+                            "sidebar-width": "280px",
+                        },
+                        fontFamily: {
+                            "headline-lg": ["Newsreader", "serif"],
+                            "code-sm": ["monospace"],
+                            "label-sm": ["Manrope", "sans-serif"],
+                            "body-md": ["Manrope", "sans-serif"],
+                            "body-lg": ["Manrope", "sans-serif"],
+                            "headline-lg-mobile": ["Newsreader", "serif"],
+                            "display-lg": ["Newsreader", "serif"],
+                        },
+                        fontSize: {
+                            "headline-lg": [
+                                "32px",
+                                { lineHeight: "1.2", fontWeight: "500" },
+                            ],
+                            "code-sm": [
+                                "14px",
+                                { lineHeight: "1.5", fontWeight: "400" },
+                            ],
+                            "label-sm": [
+                                "13px",
+                                {
+                                    lineHeight: "1.2",
+                                    letterSpacing: "0.05em",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "body-md": [
+                                "16px",
+                                { lineHeight: "1.6", fontWeight: "400" },
+                            ],
+                            "body-lg": [
+                                "18px",
+                                { lineHeight: "1.6", fontWeight: "400" },
+                            ],
+                            "headline-lg-mobile": [
+                                "28px",
+                                { lineHeight: "1.2", fontWeight: "500" },
+                            ],
+                            "display-lg": [
+                                "48px",
+                                {
+                                    lineHeight: "1.1",
+                                    letterSpacing: "-0.02em",
+                                    fontWeight: "500",
+                                },
+                            ],
+                        },
+                    },
+                },
+            };
+        </script>
+
+        <style>
+            body {
+                background-color: #faf9f7;
+                color: #1a1c1b;
+            }
+            .glass-panel {
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border: 1px solid #e3e2e0;
+            }
+            /* Prose styles pour les réponses Markdown */
+            .prose h2 {
+                font-size: 1.4rem;
+                font-weight: 600;
+                margin: 1.2rem 0 0.6rem;
+                color: #1a1c1b;
+            }
+            .prose h3 {
+                font-size: 1.15rem;
+                font-weight: 600;
+                margin: 1rem 0 0.5rem;
+                color: #1a1c1b;
+            }
+            .prose h4 {
+                font-size: 1rem;
+                font-weight: 600;
+                margin: 0.8rem 0 0.4rem;
+                color: #1a1c1b;
+            }
+            .prose p {
+                margin-bottom: 0.8rem;
+            }
+            .prose ul {
+                list-style: disc;
+                padding-left: 1.5rem;
+                margin-bottom: 0.8rem;
+            }
+            .prose ol {
+                list-style: decimal;
+                padding-left: 1.5rem;
+                margin-bottom: 0.8rem;
+            }
+            .prose li {
+                margin-bottom: 0.3rem;
+            }
+            .prose strong {
+                font-weight: 700;
+            }
+            .prose em {
+                font-style: italic;
+            }
+            .prose code {
+                background: #efeeec;
+                padding: 0.15em 0.4em;
+                border-radius: 4px;
+                font-size: 0.88em;
+                font-family: monospace;
+            }
+            .prose pre {
+                background: #1a1c1b;
+                color: #f1f1ef;
+                padding: 1rem;
+                border-radius: 8px;
+                overflow-x: auto;
+                margin-bottom: 1rem;
+                font-size: 0.88em;
+            }
+            .prose pre code {
+                background: none;
+                color: inherit;
+                padding: 0;
+            }
+            .prose table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 1rem;
+                font-size: 0.9rem;
+            }
+            .prose table th {
+                background: #efeeec;
+                font-weight: 600;
+                padding: 0.5rem 0.75rem;
+                text-align: left;
+                border-bottom: 2px solid #c4c7c7;
+                font-size: 0.82rem;
+                letter-spacing: 0.03em;
+            }
+            .prose table td {
+                padding: 0.5rem 0.75rem;
+                border-bottom: 1px solid #e3e2e0;
+            }
+            .prose table tr:last-child td {
+                border-bottom: none;
+            }
+            .prose table tr:hover td {
+                background: #f4f3f1;
+            }
+            .prose blockquote {
+                border-left: 3px solid #c4c7c7;
+                padding-left: 1rem;
+                color: #444748;
+                margin: 0.8rem 0;
+                font-style: italic;
+            }
+            .prose hr {
+                border: none;
+                border-top: 1px solid #e3e2e0;
+                margin: 1rem 0;
+            }
+            .prose a {
+                color: #506071;
+                text-decoration: underline;
+            }
+            /* ── Thinking block ── */
+            .thinking-block {
+                border: 1px solid #e3e2e0;
+                border-radius: 12px;
+                overflow: hidden;
+                font-family: Manrope, sans-serif;
+            }
+            .thinking-toggle {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 10px 16px;
+                background: #f4f3f1;
+                border: none;
+                cursor: pointer;
+                text-align: left;
+                transition: background 0.15s;
+                font-size: 13px;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+                color: #444748;
+            }
+            .thinking-toggle:hover {
+                background: #efeeec;
+            }
+            .thinking-steps {
+                padding: 10px 16px 14px;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                border-top: 1px solid #e3e2e0;
+            }
+            .thinking-block.collapsed .thinking-steps {
+                display: none;
+            }
+            .thinking-step {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                color: #444748;
+            }
+            .thinking-step .step-icon {
+                font-size: 18px;
+                flex-shrink: 0;
+            }
+            .thinking-step.pending .step-icon {
+                color: #506071;
+            }
+            .thinking-step.done .step-icon {
+                color: #add461;
+            }
+            @keyframes spin {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            .spin {
+                animation: spin 1.2s linear infinite;
+                display: inline-block;
+            }
+            .stream-cursor {
+                display: inline-block;
+                width: 2px;
+                height: 1.1em;
+                background: #1a1c1b;
+                margin-left: 2px;
+                vertical-align: text-bottom;
+                animation: blink 1s step-end infinite;
+            }
+            @keyframes blink {
+                50% {
+                    opacity: 0;
+                }
+            }
+            /* Animation dots */
+            @keyframes bounce-dot {
+                0%,
+                80%,
+                100% {
+                    transform: translateY(0);
+                }
+                40% {
+                    transform: translateY(-6px);
+                }
+            }
+            .dot-1 {
+                animation: bounce-dot 1.2s infinite 0ms;
+            }
+            .dot-2 {
+                animation: bounce-dot 1.2s infinite 150ms;
+            }
+            .dot-3 {
+                animation: bounce-dot 1.2s infinite 300ms;
+            }
+        </style>
+    </head>
+
+    <body class="flex h-screen overflow-hidden bg-background">
+        <!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
+        <aside
+            class="w-sidebar-width h-screen border-r border-outline-variant bg-surface hidden md:flex flex-col py-6 px-4 z-40 shrink-0"
+        >
+            <!-- Header -->
+            <div class="mb-margin-md px-2">
+                <h1
+                    class="font-headline-lg text-headline-lg font-medium text-primary"
+                >
+                    Numera
+                </h1>
+                <p
+                    class="font-label-sm text-label-sm text-on-surface-variant mt-1"
+                >
+                    IA Comptable
+                </p>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 flex flex-col gap-1">
+                <button
+                    onclick="clearChat()"
+                    class="flex items-center gap-3 px-3 py-3 bg-secondary-container text-on-secondary-container rounded-lg font-bold transition-all duration-150 hover:opacity-90 w-full text-left"
+                >
+                    <span
+                        class="material-symbols-outlined"
+                        style="font-variation-settings: &quot;FILL&quot; 1"
+                        >add</span
+                    >
+                    <span class="font-body-md text-body-md">Nouveau chat</span>
+                </button>
+                <button
+                    onclick="sendQuick('Montre le tableau de bord complet')"
+                    class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md w-full text-left"
+                >
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span>Tableau de bord</span>
+                </button>
+                <button
+                    onclick="sendQuick('Génère un rapport financier complet')"
+                    class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md w-full text-left"
+                >
+                    <span class="material-symbols-outlined">description</span>
+                    <span>Rapports</span>
+                </button>
+                <button
+                    onclick="sendQuick('Montre-moi le grand livre des comptes')"
+                    class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md w-full text-left"
+                >
+                    <span class="material-symbols-outlined">menu_book</span>
+                    <span>Grand livre</span>
+                </button>
+                <button
+                    onclick="
+                        sendQuick(
+                            'Quels sont les paramètres et informations de l\'entreprise ?',
+                        )
+                    "
+                    class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md w-full text-left"
+                >
+                    <span class="material-symbols-outlined">settings</span>
+                    <span>Paramètres</span>
+                </button>
+            </nav>
+
+            <!-- Context box (données dynamiques) -->
+            <div
+                class="mt-auto mb-6 p-4 rounded-xl border border-surface-variant bg-surface-container-low"
+            >
+                <p
+                    class="font-label-sm text-label-sm text-on-surface-variant mb-1"
+                >
+                    Dossier Actif
+                </p>
+                <p
+                    id="company-name"
+                    class="font-body-md text-body-md font-medium text-on-surface"
+                >
+                    —
+                </p>
+                <div class="flex gap-4 mt-3">
+                    <div>
+                        <p
+                            class="font-label-sm text-label-sm text-on-surface-variant"
+                        >
+                            CA
+                        </p>
+                        <p
+                            id="kpi-ca"
+                            class="font-body-md text-body-md font-semibold"
+                        >
+                            —
+                        </p>
+                    </div>
+                    <div>
+                        <p
+                            class="font-label-sm text-label-sm text-on-surface-variant"
+                        >
+                            RÉSULTAT
+                        </p>
+                        <p
+                            id="kpi-result"
+                            class="font-body-md text-body-md font-semibold text-tertiary-fixed-dim"
+                        >
+                            —
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div
+                class="flex flex-col gap-1 border-t border-surface-variant pt-4"
+            >
+                <button
+                    class="w-full py-2 bg-primary text-on-primary rounded-lg font-label-sm text-label-sm mb-2 hover:opacity-90 transition-opacity"
+                >
+                    Mettre à niveau
+                </button>
+                <a
+                    href="#"
+                    class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md"
+                >
+                    <span class="material-symbols-outlined">help</span>
+                    <span>Aide</span>
+                </a>
+                <a
+                    href="#"
+                    class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md"
+                >
+                    <span class="material-symbols-outlined"
+                        >account_circle</span
+                    >
+                    <span>Profil</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ═══════════════════════════ MAIN ═══════════════════════════ -->
+        <main class="flex-1 flex flex-col relative h-full overflow-hidden">
+            <!-- Mobile header -->
+            <header
+                class="md:hidden flex items-center justify-between p-4 border-b border-surface-variant bg-background"
+            >
+                <h1
+                    class="font-headline-lg-mobile text-headline-lg-mobile font-medium text-primary"
+                >
+                    Numera
+                </h1>
+                <button class="text-on-surface-variant">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+            </header>
+
+            <!-- Zone scrollable -->
+            <div
+                id="content"
+                class="flex-1 overflow-y-auto flex flex-col items-center pb-[200px] pt-margin-lg"
+            >
+                <!-- ───── Welcome state ───── -->
+                <div
+                    id="welcome-state"
+                    class="max-w-[800px] w-full px-4 md:px-margin-md"
+                >
+                    <div class="text-center mt-12 mb-margin-lg">
+                        <div
+                            class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-secondary-container text-on-secondary-container mb-6"
+                        >
+                            <span
+                                class="material-symbols-outlined text-3xl"
+                                style="
+                                    font-variation-settings: &quot;FILL&quot; 1;
+                                "
+                                >insights</span
+                            >
+                        </div>
+                        <h2
+                            id="welcome-title"
+                            class="font-display-lg text-display-lg text-primary mb-4"
+                        >
+                            Bonjour que puis-je analyser ?
+                        </h2>
+                        <p
+                            class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto"
+                        >
+                            Explorez les données financières de l'exercice en
+                            cours ou posez-moi une question spécifique sur le
+                            bilan, le résultat ou la trésorerie.
+                        </p>
+                    </div>
+
+                    <!-- Quick pills -->
+                    <div
+                        class="flex flex-wrap justify-center gap-3 w-full mb-12"
+                    >
+                        <button
+                            onclick="
+                                sendQuick(
+                                    'Montre-moi le bilan complet avec graphiques',
+                                )
+                            "
+                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
+                        >
+                            <span
+                                class="material-symbols-outlined text-lg text-on-surface-variant"
+                                >account_balance</span
+                            >
+                            Bilan complet
+                        </button>
+                        <button
+                            onclick="
+                                sendQuick('Analyse le compte de résultat 2025')
+                            "
+                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
+                        >
+                            <span
+                                class="material-symbols-outlined text-lg text-on-surface-variant"
+                                >trending_up</span
+                            >
+                            Compte de résultat
+                        </button>
+                        <button
+                            onclick="
+                                sendQuick(
+                                    'Analyse la trésorerie mensuelle avec graphiques',
+                                )
+                            "
+                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
+                        >
+                            <span
+                                class="material-symbols-outlined text-lg text-on-surface-variant"
+                                >payments</span
+                            >
+                            Trésorerie
+                        </button>
+                        <button
+                            onclick="
+                                sendQuick('Présente les ratios financiers clés')
+                            "
+                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
+                        >
+                            <span
+                                class="material-symbols-outlined text-lg text-on-surface-variant"
+                                >pie_chart</span
+                            >
+                            Ratios financiers
+                        </button>
+                        <button
+                            onclick="
+                                sendQuick('Montre le tableau de bord complet')
+                            "
+                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
+                        >
+                            <span
+                                class="material-symbols-outlined text-lg text-on-surface-variant"
+                                >dashboard</span
+                            >
+                            Tableau de bord
+                        </button>
+                        <button
+                            onclick="
+                                sendQuick(
+                                    'Analyse les clients principaux et encours',
+                                )
+                            "
+                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
+                        >
+                            <span
+                                class="material-symbols-outlined text-lg text-on-surface-variant"
+                                >people</span
+                            >
+                            Clients
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ───── Chat area ───── -->
+                <div
+                    id="chat-area"
+                    class="hidden max-w-[800px] w-full px-4 md:px-margin-md flex-col gap-8 py-8"
+                ></div>
+            </div>
+            <!-- /content -->
+
+            <!-- ───── Floating input ───── -->
+            <div
+                class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-background via-background/95 to-transparent pt-16 pb-8 px-4 md:px-margin-md flex justify-center pointer-events-none"
+            >
+                <div class="max-w-[800px] w-full pointer-events-auto">
+                    <div
+                        class="glass-panel rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.08)] p-3 flex flex-col"
+                    >
+                        <!-- Textarea -->
+                        <textarea
+                            id="chat-input"
+                            rows="1"
+                            placeholder="Posez votre question sur les comptes..."
+                            class="w-full bg-transparent border-none resize-none focus:ring-0 font-body-md text-body-md text-on-surface placeholder:text-outline p-2 min-h-[52px] outline-none"
+                        ></textarea>
+                        <!-- Controls -->
+                        <div
+                            class="flex items-center justify-between mt-2 pt-2 border-t border-surface-variant/50"
+                        >
+                            <div class="flex items-center gap-2">
+                                <button
+                                    class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-full transition-colors"
+                                    title="Joindre un document"
+                                >
+                                    <span class="material-symbols-outlined"
+                                        >attach_file</span
+                                    >
+                                </button>
+                                <button
+                                    class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-label-sm text-label-sm"
+                                >
+                                    Numera Pro
+                                    <span
+                                        class="material-symbols-outlined text-sm"
+                                        >keyboard_arrow_down</span
+                                    >
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button
+                                    class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-full transition-colors"
+                                    title="Saisie vocale"
+                                >
+                                    <span class="material-symbols-outlined"
+                                        >mic</span
+                                    >
+                                </button>
+                                <button
+                                    id="send-btn"
+                                    onclick="sendMessage()"
+                                    class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-inverse-surface transition-colors shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                                >
+                                    <span class="material-symbols-outlined"
+                                        >arrow_upward</span
+                                    >
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <p
+                        class="text-center mt-3 text-[11px] text-outline font-code-sm"
+                    >
+                        Numera peut commettre des erreurs. Vérifiez les données
+                        comptables sensibles.
+                    </p>
+                </div>
+            </div>
+        </main>
+        <!-- /main -->
+
+        <!-- ═══════════════════════════ JAVASCRIPT ═══════════════════════════ -->
+        <script>
+            /* ── Refs ── */
+            const input = document.getElementById("chat-input");
+            const sendBtn = document.getElementById("send-btn");
+            const chatArea = document.getElementById("chat-area");
+            const content = document.getElementById("content");
+
+            let isProcessing = false;
+            const conversationHistory = [];
+            const chartInstances = {};
+
+            const TOOL_LABELS = {
+                get_company_info: "Infos entreprise",
+                get_bilan: "Bilan comptable",
+                get_compte_resultat: "Compte de résultat",
+                get_tresorerie: "Trésorerie",
+                get_ratios: "Ratios financiers",
+                get_clients: "Clients principaux",
+                get_charges_personnel: "Charges de personnel",
+                get_immobilisations: "Immobilisations",
+                get_budget_vs_reel: "Budget vs réel",
+                get_tva: "Situation TVA",
+                get_grand_livre: "Grand livre",
+                get_journal_entries: "Écritures journal",
+            };
+            let streamRawText = ""; // buffer du texte en cours de streaming
+
+            /* ══════════════════════════════════════════
+         loadCompanyData — remplit le sidebar et le titre
+      ══════════════════════════════════════════ */
+            async function loadCompanyData() {
+                const res = await fetch("/v1/data");
+                const data = await res.json();
+
+                document.getElementById("company-name").textContent =
+                    data.entreprise;
+
+                const ca = data.compte_resultat.total_produits;
+                const res_net = data.compte_resultat.resultat_net;
+                document.getElementById("kpi-ca").textContent = formatK(ca);
+                document.getElementById("kpi-result").textContent =
+                    formatK(res_net);
+
+                document.getElementById("welcome-title").textContent =
+                    `Bonjour — que puis-je analyser pour ${data.entreprise} ?`;
+            }
+
+            function formatK(n) {
+                if (n >= 1e6) return (n / 1e6).toFixed(1) + "M€";
+                if (n >= 1e3) return Math.round(n / 1e3) + "k€";
+                return n.toLocaleString("fr-FR") + "€";
+            }
+
+            /* ══════════════════════════════════════════
+         parseSpecials — extrait <chart> et <insight>
+      ══════════════════════════════════════════ */
+            function parseSpecials(text) {
+                let idCounter = 0;
+                const specs = {};
+
+                // Charts
+                text = text.replace(
+                    /<chart\s+type="([^"]+)"\s+title="([^"]*)">\s*([\s\S]*?)<\/chart>/g,
+                    (m, type, title, json) => {
+                        const id = `chart_${Date.now()}_${idCounter++}`;
+                        try {
+                            specs[id] = {
+                                kind: "chart",
+                                chartType: type,
+                                title,
+                                config: JSON.parse(json.trim()),
+                            };
+                        } catch (e) {
+                            specs[id] = { kind: "chart-error" };
+                        }
+                        return `NUMERA_PLACEHOLDER_${id}_END`;
+                    },
+                );
+
+                // Insights
+                text = text.replace(
+                    /<insight\s+type="([^"]+)">\s*([\s\S]*?)<\/insight>/g,
+                    (m, type, content) => {
+                        const id = `insight_${Date.now()}_${idCounter++}`;
+                        specs[id] = {
+                            kind: "insight",
+                            insightType: type,
+                            content: content.trim(),
+                        };
+                        return `NUMERA_PLACEHOLDER_${id}_END`;
+                    },
+                );
+
+                return { text, specs };
+            }
+
+            /* ══════════════════════════════════════════
+         buildPlaceholderHTML
+      ══════════════════════════════════════════ */
+            function buildPlaceholderHTML(id, spec) {
+                if (spec.kind === "chart") {
+                    const encoded = encodeURIComponent(
+                        JSON.stringify(spec.config),
+                    );
+                    return `
+            <div class="my-4 p-5 rounded-xl border border-surface-variant bg-surface-container-lowest">
+              <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-4">${escapeHtml(spec.title)}</p>
+              <div style="position:relative;height:260px;">
+                <canvas
+                  data-chart-id="${id}"
+                  data-chart-type="${escapeHtml(spec.chartType)}"
+                  data-chart-config="${encoded}"
+                ></canvas>
+              </div>
+            </div>`;
+                }
+
+                if (spec.kind === "chart-error") {
+                    return `<div class="my-4 p-4 rounded-xl bg-error-container text-on-error-container text-sm">Erreur lors du rendu du graphique.</div>`;
+                }
+
+                if (spec.kind === "insight") {
+                    const map = {
+                        success: {
+                            icon: "check_circle",
+                            color: "text-tertiary-fixed-dim",
+                        },
+                        warning: { icon: "warning", color: "text-yellow-600" },
+                        danger: { icon: "error", color: "text-error" },
+                        info: { icon: "info", color: "text-secondary" },
+                    };
+                    const { icon, color } = map[spec.insightType] || map.info;
+                    const inlineHtml = marked.parseInline(spec.content);
+                    return `
+            <div class="flex items-start gap-3 my-3 p-4 rounded-xl bg-surface-container border border-surface-variant">
+              <span class="material-symbols-outlined ${color} shrink-0 mt-0.5" style="font-variation-settings:'FILL' 1">${icon}</span>
+              <div class="font-body-md text-on-surface">${inlineHtml}</div>
+            </div>`;
+                }
+
+                return "";
+            }
+
+            /* ══════════════════════════════════════════
+         renderAssistantContent — pipeline complet
+      ══════════════════════════════════════════ */
+            function renderAssistantContent(text) {
+                const { text: processed, specs } = parseSpecials(text);
+                let html = marked.parse(processed, { gfm: true, breaks: true });
+
+                for (const [id, spec] of Object.entries(specs)) {
+                    html = html.replace(
+                        new RegExp(
+                            `<p>NUMERA_PLACEHOLDER_${id}_END<\\/p>|NUMERA_PLACEHOLDER_${id}_END`,
+                            "g",
+                        ),
+                        buildPlaceholderHTML(id, spec),
+                    );
+                }
+                return html;
+            }
+
+            /* ══════════════════════════════════════════
+         initCharts — instancie Chart.js
+      ══════════════════════════════════════════ */
+            function initCharts(container) {
+                container
+                    .querySelectorAll("canvas[data-chart-id]")
+                    .forEach((canvas) => {
+                        const id = canvas.dataset.chartId;
+                        if (chartInstances[id]) {
+                            try {
+                                chartInstances[id].destroy();
+                            } catch (_) {}
+                        }
+                        const type = canvas.dataset.chartType;
+                        const config = JSON.parse(
+                            decodeURIComponent(canvas.dataset.chartConfig),
+                        );
+                        const ctx = canvas.getContext("2d");
+                        const isPie = ["pie", "doughnut"].includes(type);
+
+                        chartInstances[id] = new Chart(ctx, {
+                            type,
+                            data: config,
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: "bottom",
+                                        labels: {
+                                            font: { size: 12 },
+                                            padding: 16,
+                                        },
+                                    },
+                                },
+                                scales: isPie
+                                    ? {}
+                                    : {
+                                          x: {
+                                              grid: { color: "#e3e2e0" },
+                                              ticks: { font: { size: 11 } },
+                                          },
+                                          y: {
+                                              grid: { color: "#e3e2e0" },
+                                              ticks: {
+                                                  font: { size: 11 },
+                                                  callback: (v) =>
+                                                      v >= 1000
+                                                          ? Math.round(
+                                                                v / 1000,
+                                                            ) + "k"
+                                                          : v,
+                                              },
+                                          },
+                                      },
+                            },
+                        });
+                    });
+            }
+
+            /* ══════════════════════════════════════════
+         addMessage
+      ══════════════════════════════════════════ */
+            function addMessage(role, messageContent) {
+                const el = document.createElement("div");
+
+                if (role === "user") {
+                    el.className = "flex flex-col items-end";
+                    el.innerHTML = `
+            <div class="bg-surface-container-high text-on-surface px-5 py-3 rounded-2xl max-w-[85%] font-body-md">
+              ${escapeHtml(messageContent)}
+            </div>`;
+                } else {
+                    el.className = "flex flex-col gap-4";
+                    const renderedContent =
+                        renderAssistantContent(messageContent);
+                    el.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-lg" style="font-variation-settings:'FILL' 1">insights</span>
+              </div>
+              <span class="font-label-sm text-label-sm text-on-surface-variant">Numera Pro</span>
+            </div>
+            <div class="prose font-body-lg text-on-surface">
+              ${renderedContent}
+            </div>`;
+                    setTimeout(() => initCharts(el), 100);
+                }
+
+                chatArea.appendChild(el);
+                scrollToBottom();
+            }
+
+            /* ══════════════════════════════════════════
+         createAIMessageBlock — crée le conteneur du message IA
+      ══════════════════════════════════════════ */
+            function createAIMessageBlock() {
+                const id = "msg_" + Date.now();
+                const el = document.createElement("div");
+                el.className = "flex flex-col gap-4";
+                el.id = id;
+                el.innerHTML = `
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-lg" style="font-variation-settings:'FILL' 1">insights</span>
+                  </div>
+                  <span class="font-label-sm text-label-sm text-on-surface-variant">Numera Pro</span>
+                </div>
+                <div class="thinking-block" id="thinking-${id}">
+                  <button class="thinking-toggle" onclick="toggleThinking('${id}')">
+                    <span class="material-symbols-outlined spin" id="think-icon-${id}" style="font-size:18px;color:#506071;flex-shrink:0">autorenew</span>
+                    <span id="think-label-${id}" style="flex:1">Réflexion en cours…</span>
+                    <span class="material-symbols-outlined" style="font-size:18px;color:#747878">expand_more</span>
+                  </button>
+                  <div class="thinking-steps" id="steps-${id}"></div>
+                </div>
+                <div class="prose font-body-lg text-on-surface" id="content-${id}"></div>`;
+                chatArea.appendChild(el);
+                scrollToBottom();
+                return id;
+            }
+
+            function toggleThinking(id) {
+                const b = document.getElementById("thinking-" + id);
+                if (b) b.classList.toggle("collapsed");
+            }
+
+            function addThinkingStep(msgId, name, label) {
+                const steps = document.getElementById("steps-" + msgId);
+                if (!steps) return;
+                const el = document.createElement("div");
+                el.className = "thinking-step pending";
+                el.id = "step-" + msgId + "-" + name;
+                el.innerHTML = `
+                <span class="material-symbols-outlined step-icon spin" style="color:#506071">database</span>
+                <span>${escapeHtml(label)}</span>`;
+                steps.appendChild(el);
+                scrollToBottom();
+            }
+
+            function markStepDone(msgId, name) {
+                const el = document.getElementById(
+                    "step-" + msgId + "-" + name,
+                );
+                if (!el) return;
+                el.classList.replace("pending", "done");
+                const icon = el.querySelector(".step-icon");
+                if (icon) {
+                    icon.textContent = "check_circle";
+                    icon.classList.remove("spin");
+                }
+            }
+
+            function finishThinking(msgId, toolCount) {
+                const icon = document.getElementById("think-icon-" + msgId);
+                const label = document.getElementById("think-label-" + msgId);
+                const block = document.getElementById("thinking-" + msgId);
+                if (icon) {
+                    icon.textContent = "check_circle";
+                    icon.classList.remove("spin");
+                    icon.style.color = "#add461";
+                }
+                if (label)
+                    label.textContent =
+                        toolCount +
+                        " source" +
+                        (toolCount > 1 ? "s" : "") +
+                        " consultée" +
+                        (toolCount > 1 ? "s" : "");
+                if (block)
+                    setTimeout(() => block.classList.add("collapsed"), 600);
+            }
+
+            function appendStreamChunk(msgId, chunk) {
+                streamRawText += chunk;
+                const el = document.getElementById("content-" + msgId);
+                if (!el) return;
+                el.innerHTML =
+                    "<span>" +
+                    escapeHtml(streamRawText) +
+                    '</span><span class="stream-cursor"></span>';
+                scrollToBottom();
+            }
+
+            function finalizeStreamedContent(msgId) {
+                const el = document.getElementById("content-" + msgId);
+                if (!el) return;
+                el.innerHTML = renderAssistantContent(streamRawText);
+                setTimeout(() => initCharts(el), 120);
+                scrollToBottom();
+            }
+
+            /* ══════════════════════════════════════════
+         clearChat
+      ══════════════════════════════════════════ */
+            function clearChat() {
+                // Détruire les instances Chart.js
+                for (const id of Object.keys(chartInstances)) {
+                    try {
+                        chartInstances[id].destroy();
+                    } catch (_) {}
+                    delete chartInstances[id];
+                }
+                conversationHistory.length = 0;
+                chatArea.innerHTML = "";
+                chatArea.classList.add("hidden");
+                chatArea.classList.remove("flex");
+                document
+                    .getElementById("welcome-state")
+                    .classList.remove("hidden");
+                input.value = "";
+                input.style.height = "auto";
+                input.focus();
+            }
+
+            /* ══════════════════════════════════════════
+         sendQuick
+      ══════════════════════════════════════════ */
+            function sendQuick(text) {
+                input.value = text;
+                input.style.height = "auto";
+                input.style.height = Math.min(input.scrollHeight, 200) + "px";
+                sendMessage();
+            }
+
+            /* ══════════════════════════════════════════
+         sendMessage
+      ══════════════════════════════════════════ */
+            async function sendMessage() {
+                const text = input.value.trim();
+                if (!text || isProcessing) return;
+                isProcessing = true;
+
+                // Transition bienvenue → chat
+                document
+                    .getElementById("welcome-state")
+                    .classList.add("hidden");
+                chatArea.classList.remove("hidden");
+                chatArea.classList.add("flex");
+
+                conversationHistory.push({ role: "user", content: text });
+                addMessage("user", text);
+                input.value = "";
+                input.style.height = "auto";
+                sendBtn.disabled = true;
+
+                // Créer le bloc IA avec section Réflexion
+                const msgId = createAIMessageBlock();
+                streamRawText = "";
+                let fullText = "";
+                let toolCount = 0;
+                let thinkingFinished = false;
+
+                try {
+                    const res = await fetch("/v1/chat/stream", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            model: "numera-pro",
+                            messages: conversationHistory.slice(-20),
+                        }),
+                    });
+
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+
+                    const reader = res.body.getReader();
+                    const decoder = new TextDecoder();
+                    let lineBuffer = "";
+
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+
+                        lineBuffer += decoder.decode(value, { stream: true });
+                        const lines = lineBuffer.split("\n");
+                        lineBuffer = lines.pop();
+
+                        for (const line of lines) {
+                            if (!line.startsWith("data:")) continue;
+                            const raw = line.slice(5).trim();
+                            let event;
+                            try {
+                                event = JSON.parse(raw);
+                            } catch (_) {
+                                continue;
+                            }
+
+                            switch (event.type) {
+                                case "tool_call":
+                                    addThinkingStep(
+                                        msgId,
+                                        event.name,
+                                        event.label || event.name,
+                                    );
+                                    toolCount++;
+                                    break;
+
+                                case "tool_done":
+                                    markStepDone(msgId, event.name);
+                                    break;
+
+                                case "text_delta":
+                                    if (!thinkingFinished) {
+                                        finishThinking(msgId, toolCount);
+                                        thinkingFinished = true;
+                                    }
+                                    fullText += event.content;
+                                    appendStreamChunk(msgId, event.content);
+                                    break;
+
+                                case "done":
+                                    if (!thinkingFinished) {
+                                        // Aucun outil appelé — supprimer la section réflexion
+                                        const block = document.getElementById(
+                                            "thinking-" + msgId,
+                                        );
+                                        if (block) block.remove();
+                                    }
+                                    conversationHistory.push({
+                                        role: "assistant",
+                                        content: fullText,
+                                    });
+                                    finalizeStreamedContent(msgId);
+                                    break;
+
+                                case "error":
+                                    if (!thinkingFinished) {
+                                        const block = document.getElementById(
+                                            "thinking-" + msgId,
+                                        );
+                                        if (block) block.remove();
+                                    }
+                                    {
+                                        const el = document.getElementById(
+                                            "content-" + msgId,
+                                        );
+                                        if (el)
+                                            el.innerHTML =
+                                                '<p class="text-error">❌ ' +
+                                                escapeHtml(event.message) +
+                                                "</p>";
+                                    }
+                                    break;
+                            }
+                        }
+                    }
+                } catch (e) {
+                    const block = document.getElementById("thinking-" + msgId);
+                    if (block) block.remove();
+                    const el = document.getElementById("content-" + msgId);
+                    if (el)
+                        el.innerHTML =
+                            "<p>❌ <strong>Erreur de connexion</strong> — Vérifiez que <code>node server.js</code> est lancé sur le port 3002.</p>";
+                }
+
+                isProcessing = false;
+                sendBtn.disabled = false;
+                input.focus();
+            }
+
+            /* ══════════════════════════════════════════
+         Utilitaires
+      ══════════════════════════════════════════ */
+            function escapeHtml(str) {
+                return str
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function scrollToBottom() {
+                content.scrollTo({
+                    top: content.scrollHeight,
+                    behavior: "smooth",
+                });
+            }
+
+            /* ══════════════════════════════════════════
+         Initialisation
+      ══════════════════════════════════════════ */
+
+            // Auto-resize textarea
+            input.addEventListener("input", function () {
+                this.style.height = "auto";
+                this.style.height = Math.min(this.scrollHeight, 200) + "px";
+            });
+
+            // Envoi au Enter (sans Shift)
+            input.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // Charger les données de l'entreprise au démarrage
+            loadCompanyData().catch(() => {});
+
+            input.focus();
+        </script>
+    </body>
+</html>
