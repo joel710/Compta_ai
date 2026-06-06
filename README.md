@@ -1,24 +1,23 @@
 # Numera
 
-A self-hosted accounting intelligence system. Numera connects a tool-calling language model to structured financial data, live web search, and user-uploaded documents to deliver analysis, document generation, and financial advice through a conversational interface.
-
-All monetary amounts are displayed in **FCFA (XOF)** using the fixed BCEAO rate (1 EUR = 655.957 FCFA), making Numera directly usable for businesses operating under UEMOA/CEMAC jurisdictions and SYSCOHADA accounting standards.
+A self-hosted accounting intelligence system that connects a tool-calling language model to structured financial data, live web search, and user-uploaded documents. Responds in French with all amounts converted to FCFA, making it directly applicable to businesses operating under UEMOA, CEMAC, and SYSCOHADA jurisdictions.
 
 ---
 
 ## Table of Contents
 
 - [Architecture](#architecture)
+- [Project Structure](#project-structure)
 - [Features](#features)
-- [Prerequisites](#prerequisites)
+- [Requirements](#requirements)
 - [Installation](#installation)
 - [Configuration](#configuration)
+- [Providers](#providers)
 - [Usage](#usage)
-- [Tool Reference](#tool-reference)
 - [API Reference](#api-reference)
-- [Data Schema](#data-schema)
+- [Tool Reference](#tool-reference)
 - [Document Support](#document-support)
-- [Artifact System](#artifact-system)
+- [Docker](#docker)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -26,81 +25,137 @@ All monetary amounts are displayed in **FCFA (XOF)** using the fixed BCEAO rate 
 
 ## Architecture
 
-Numera is a single-process Node.js server with no build step. It serves a static HTML/JS client and exposes an OpenAI-compatible chat API that acts as an orchestration layer between the user and a separately-running language model.
+Numera is a single-process Node.js HTTP server. It serves a static browser client and acts as an orchestration layer between the user and a separately-running language model. The language model is never embedded in the process: any OpenAI-compatible endpoint works.
 
 ```
-Browser (index.html)
-    |
-    | POST /v1/chat/stream  (Server-Sent Events)
-    |
-Node.js server (server.js, port 3002)
-    |
-    |-- Tool execution (accounting data, web search, document parsing)
-    |
-    | POST /v1/chat/completions  (OpenAI-compatible)
-    |
-LLM backend (port 3001 or remote)
-    DeepSeek / GPT-4o / Mistral / any OpenAI-compatible endpoint
+Browser (public/index.html)
+  |
+  |  POST /v1/chat/stream          Server-Sent Events
+  |
+src/router.js
+  |
+  +-- src/agent/stream.js          SSE emitter, word-by-word text delivery
+        |
+        +-- src/agent/loop.js      Agentic loop, max 10 LLM iterations
+              |
+              +-- src/llm/index.js     LLMClient, OpenAI-compatible HTTP
+              |       |
+              |       v
+              |   LLM backend (Ollama / llama.cpp / LM Studio / OpenAI / Groq / ...)
+              |
+              +-- src/tools/index.js   Tool dispatcher
+                    |
+                    +-- src/tools/accounting.js   Synchronous, reads in-memory JSON
+                    +-- src/tools/web.js           Async, DuckDuckGo + HTTP fetch
+                    +-- src/tools/currency.js      Synchronous, fixed BCEAO rates
 ```
 
 ### Request lifecycle
 
-1. The browser sends a user message to `POST /v1/chat/stream`.
-2. The server constructs a message array with the system prompt and calls the LLM with the full tool schema.
-3. The LLM returns one or more `tool_calls`. The server executes each synchronously (accounting data) or asynchronously (web search, URL fetch) and pushes the results back as tool messages.
-4. The LLM produces its final text response. The server streams it word-by-word to the client via SSE.
-5. The client renders Markdown, instantiates Chart.js canvases, and surfaces artifact panels.
+1. The browser sends `POST /v1/chat/stream` with a JSON message array.
+2. `agentLoop` prepends the system prompt and calls `LLMClient.chat(messages, DEFINITIONS)`.
+3. The LLM responds with one or more `tool_calls`. The server executes each and appends results as `role: "tool"` messages.
+4. The loop repeats until the LLM returns a response with no `tool_calls`.
+5. The final text is streamed word-by-word to the browser via SSE.
 
-### Component breakdown
+---
 
-| File | Role |
-|------|------|
-| `server.js` | HTTP server, tool definitions, tool executors, agentic loop, SSE streaming |
-| `index.html` | Single-page client: chat UI, artifact panel, file upload, Chart.js rendering |
-| `data/comptabilite.json` | Primary accounting dataset (balance sheet, P&L, cash flow, journal) |
-| `data/plan_comptable.json` | Chart of accounts (SYSCOHADA plan) |
-| `package.json` | Optional dependencies for document parsing (xlsx, mammoth, pdf-parse) |
+## Project Structure
+
+```
+numera/
+  server.js                   Entry point. Loads data, starts HTTP server.
+  src/
+    config.js                 All configuration from environment variables.
+                              Provider presets, exchange rates.
+    data.js                   Loads comptabilite.json + plan_comptable.json.
+    router.js                 HTTP request router. Maps paths to handlers.
+    static.js                 Static file server for public/ directory.
+    llm/
+      index.js                LLMClient class. POST /v1/chat/completions.
+                              Normalises Ollama native-format responses.
+    agent/
+      prompt.js               System prompt. Controls model behaviour,
+                              output format (FCFA, Markdown, chart/insight/
+                              artifact blocks).
+      loop.js                 Agentic loop. Manages tool call cycles.
+      stream.js               SSE handler. Wraps agentLoop, streams text.
+    tools/
+      index.js                Registry. Aggregates definitions and labels.
+                              Dispatches execute() calls.
+      accounting.js           12 tools reading comptabilite.json (bilan,
+                              compte de résultat, trésorerie, ratios, etc.)
+      web.js                  search_web (DuckDuckGo), fetch_url (HTTP).
+      currency.js             convert_to_fcfa (BCEAO fixed rates).
+      documents.js            parseDocument: CSV, XLSX, DOCX, PDF, image.
+    routes/
+      chat.js                 POST /v1/chat/stream
+                              POST /v1/chat/completions
+      upload.js               POST /v1/upload
+      data.js                 GET /v1/data, /v1/plan-comptable, /v1/tools,
+                              /v1/models, /v1/health
+  public/
+    index.html                Single-page client.
+  data/
+    comptabilite.json         Accounting dataset.
+    plan_comptable.json       Chart of accounts (SYSCOHADA).
+  docker/
+    Dockerfile                Multi-stage Alpine image.
+    docker-compose.yml        Compose with Ollama profile.
+  docs/
+    architecture.md           Component diagram, SSE protocol, provider table.
+    providers.md              Per-provider setup instructions.
+    deployment.md             Docker, health check, data persistence.
+  .env.example                Environment variable reference with examples.
+  package.json
+```
 
 ---
 
 ## Features
 
-### Conversational accounting analysis
-Query any aspect of the financial data in plain French. The model determines which tools to call without being explicitly directed.
+**Conversational accounting analysis**
+Ask any question in French. The model selects which tools to call based on the query — no keyword routing.
 
-### Tool calling with full transparency
-The interface displays each tool invocation in a collapsible "Reflexion" section before the response appears. Tool calls are streamed as SSE events so the panel updates in real time.
+**Real-time tool call transparency**
+Each tool invocation appears in a collapsible "Reflexion" panel before the response. Events stream via SSE so the panel updates as tools are called.
 
-### FCFA-native output
-Every monetary figure in responses, charts, and generated documents uses FCFA. The EUR/FCFA conversion uses the official fixed rate (655.957). Other currencies (USD, GBP, CHF, MAD) use approximate rates configurable in `EXCHANGE_RATES`.
+**FCFA-native output**
+All amounts are displayed in FCFA using the official BCEAO peg (1 EUR = 655.957 FCFA). Other currencies use configurable approximate rates.
 
-### Web search and URL retrieval
-The model can issue `search_web` queries against DuckDuckGo and follow up with `fetch_url` to read the full content of a page. This enables live benchmark comparisons, regulatory lookups, and current market data without any API key.
+**Web search and URL retrieval**
+The model calls `search_web` (DuckDuckGo, no API key) and `fetch_url` for current benchmarks, SYSCOHADA regulations, sector data, and exchange rates.
 
-### Document ingestion
-Upload CSV, Excel (xlsx/xls), Word (docx), PDF, plain text, and image files directly from the chat input. The server parses the document and injects the extracted content into the conversation context. The model can then analyze, summarize, or compare the uploaded data against the accounting records.
+**Document ingestion**
+Upload CSV, Excel, Word, PDF, plain text, or image files from the chat input. The server parses the file server-side and injects the extracted content into the conversation context.
 
-### Artifact generation
-The model produces self-contained documents — HTML reports, Markdown summaries, CSV exports — embedded as `<artifact>` blocks in responses. These open in a full-height slide-over panel with a download button.
+**Artifact generation**
+The model produces self-contained HTML reports, Markdown documents, and CSV exports as `<artifact>` blocks. These open in a slide-over panel with a download button.
 
-### Chart rendering
-Responses may contain `<chart>` blocks with Chart.js configurations. The client renders bar, line, pie, and doughnut charts inline in the message thread.
+**Chart rendering**
+Responses contain `<chart>` blocks (Chart.js config). The client renders bar, line, pie, and doughnut charts inline in the conversation.
 
-### Streaming response
-Text is delivered word-by-word via SSE. The tool invocation phase and the text generation phase are visually distinct, matching the interface pattern of contemporary AI assistants.
+**Streaming response**
+Text is delivered word-by-word via SSE. The tool invocation phase and the text generation phase are visually distinct.
 
 ---
 
-## Prerequisites
+## Requirements
 
-- **Node.js** >= 18.0.0
-- An **OpenAI-compatible LLM endpoint** that supports function/tool calling. Tested with:
-  - DeepSeek (v4-flash, v4-pro) running locally via a compatible server
-  - OpenAI gpt-4o, gpt-4-turbo
-  - Groq (llama-3.1-70b, mixtral-8x7b)
-  - Any server implementing the OpenAI `/v1/chat/completions` spec with `tools` support
+- Node.js >= 18.0.0
+- An OpenAI-compatible LLM endpoint that supports function/tool calling
 
-The document parsing features require optional npm packages. See [Document Support](#document-support).
+Compatible inference backends:
+
+| Backend     | Tool calling              | Notes                                              |
+|-------------|---------------------------|----------------------------------------------------|
+| Ollama      | Model-dependent           | Requires llama3.1, qwen2.5, mistral-nemo or newer  |
+| llama.cpp   | With `--jinja` flag       | Pass `--jinja` when starting llama-server          |
+| LM Studio   | Model-dependent           | Enable in server settings under "Chat template"    |
+| OpenAI      | Full support              | gpt-4o, gpt-4-turbo, gpt-4o-mini                  |
+| Groq        | Full support              | llama-3.1-70b-versatile, mixtral-8x7b              |
+| Together    | Full support              | Most Llama 3.1 variants                            |
+| DeepSeek    | Full support              | Tested with deepseek-v4-flash, deepseek-v4-pro     |
 
 ---
 
@@ -110,53 +165,92 @@ The document parsing features require optional npm packages. See [Document Suppo
 git clone https://github.com/yourorg/numera.git
 cd numera
 
-# Install optional document parsing dependencies
+# Optional: install document parsing dependencies (Excel, Word, PDF)
 npm install
-
-# If you only need CSV and plain text support, no npm install is required
 ```
 
-The server has zero required dependencies. `npm install` is only needed for Excel, Word, and PDF parsing.
+The server runs without `npm install`. The optional packages add Excel, Word, and PDF parsing. CSV and plain text work natively.
 
 ---
 
 ## Configuration
 
-All configuration is through environment variables. No config file is required.
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `LLM_API_URL` | `http://localhost:3001/v1` | Base URL of the OpenAI-compatible LLM API. Include `/v1`. |
-| `LLM_API_KEY` | *(empty)* | Bearer token for the LLM API. Not required for local servers. |
-| `LLM_MODEL` | `deepseek-v4-flash` | Model identifier sent in each request. |
-| `PORT` | `3002` | Port the Numera server listens on. |
+All configuration is through environment variables.
 
 ```bash
-# Local DeepSeek (no key needed)
-export LLM_API_URL="http://localhost:3001/v1"
-export LLM_MODEL="deepseek-v4-flash"
-node server.js
-
-# OpenAI
-export LLM_API_URL="https://api.openai.com/v1"
-export LLM_API_KEY="sk-..."
-export LLM_MODEL="gpt-4o"
-node server.js
-
-# Groq
-export LLM_API_URL="https://api.groq.com/openai/v1"
-export LLM_API_KEY="gsk_..."
-export LLM_MODEL="llama-3.1-70b-versatile"
+cp .env.example .env
+# Edit .env, then:
 node server.js
 ```
 
-Then open `http://localhost:3002` in your browser.
+| Variable          | Default                       | Description                                        |
+|-------------------|-------------------------------|----------------------------------------------------|
+| `PORT`            | `3002`                        | HTTP server port                                   |
+| `LLM_PROVIDER`    | auto-detected from URL        | Provider name for logging and presets              |
+| `LLM_API_URL`     | `http://localhost:3001/v1`    | Base URL including `/v1`                           |
+| `LLM_API_KEY`     | *(empty)*                     | Bearer token. Omit for local servers.              |
+| `LLM_MODEL`       | `deepseek-v4-flash`           | Model identifier                                   |
+| `LLM_TEMPERATURE` | `0.2`                         | Sampling temperature (0.0 – 1.0)                   |
+| `LLM_MAX_TOKENS`  | `4096`                        | Maximum tokens per response                        |
+| `LLM_TIMEOUT`     | `120000`                      | LLM request timeout in milliseconds                |
+
+---
+
+## Providers
+
+### Ollama
+
+```bash
+ollama pull llama3.1          # or qwen2.5:7b, mistral-nemo
+
+export LLM_PROVIDER=ollama
+export LLM_API_URL=http://localhost:11434/v1
+export LLM_MODEL=llama3.1
+node server.js
+```
+
+Ollama exposes an OpenAI-compatible API at port 11434 since v0.1.24. Tool calling requires a model with a compatible chat template. `llama3.1`, `qwen2.5`, `mistral-nemo`, and `llama3.2` are confirmed to work.
+
+### llama.cpp
+
+```bash
+./llama-server --model model.gguf --jinja --port 8080 --ctx-size 8192
+
+export LLM_PROVIDER=llamacpp
+export LLM_API_URL=http://localhost:8080/v1
+export LLM_MODEL=local
+node server.js
+```
+
+The `--jinja` flag is required for tool calling. Added in llama.cpp build 3842 (late 2024).
+
+### OpenAI
+
+```bash
+export LLM_PROVIDER=openai
+export LLM_API_URL=https://api.openai.com/v1
+export LLM_API_KEY=sk-...
+export LLM_MODEL=gpt-4o
+node server.js
+```
+
+### Groq
+
+```bash
+export LLM_PROVIDER=groq
+export LLM_API_URL=https://api.groq.com/openai/v1
+export LLM_API_KEY=gsk_...
+export LLM_MODEL=llama-3.1-70b-versatile
+node server.js
+```
+
+Free tier: 14,400 requests/day. Tool calling supported on all models.
 
 ---
 
 ## Usage
 
-### Starting the server
+Start the server, then open `http://localhost:3002`.
 
 ```bash
 node server.js
@@ -164,95 +258,37 @@ node server.js
 npm start
 ```
 
-Output on startup:
+The welcome screen provides six quick-action buttons. Type any question in French.
+
+**Example queries**
 
 ```
-Numera — Assistant Comptable IA
-Serveur         http://localhost:3002
-LLM URL         http://localhost:3001/v1
-Modele          deepseek-v4-flash
-Cle API         non requise (serveur local)
-
-Chat API        POST http://localhost:3002/v1/chat/completions
-Tools debug     GET  http://localhost:3002/v1/tools
-Donnees         GET  http://localhost:3002/v1/data
+Montre le bilan complet avec graphiques
+Analyse la tresorerie mensuelle
+Compare nos ratios aux benchmarks du secteur IT en Afrique de l Ouest
+Genere un rapport HTML du compte de resultat
+Exporte les donnees clients en CSV
+Quel est l impact du delai client sur notre BFR ?
 ```
 
-### Interacting with the interface
+**Attaching documents**
 
-Open `http://localhost:3002`. The welcome screen offers six quick-action buttons that trigger common analyses. Type any question in French in the input field and press Enter or the send button.
+Click the paperclip button to attach a file. The file is parsed server-side and appended to your next message as context. The model can then analyze or compare the uploaded data against the accounting records.
 
-**Example queries:**
+**Viewing artifacts**
 
-```
-Montre-moi le bilan complet avec graphiques
-Analyse la trésorerie mensuelle
-Quels sont les ratios financiers par rapport aux benchmarks du secteur ?
-Génère un rapport PDF du compte de résultat
-Compare nos marges avec les normes SYSCOHADA
-Quel est l'impact du délai client sur notre BFR ?
-```
-
-### Attaching documents
-
-Click the paperclip icon in the input bar to attach a file. Supported formats: CSV, XLSX, XLS, DOCX, PDF, TXT, PNG, JPEG, WEBP.
-
-The file is parsed server-side and its content is appended to the next message you send. The model can then analyze the uploaded data in the context of the existing accounting records.
-
-### Viewing and downloading artifacts
-
-When the model generates a report or export, an artifact card appears in the chat. Click "Ouvrir" to view it in the slide-over panel. Click "Télécharger" to download the file.
-
----
-
-## Tool Reference
-
-The model has access to 15 tools. Tool invocations are visible in the "Reflexion" section of each response.
-
-### Accounting data tools
-
-| Tool | Description | Returns |
-|------|-------------|---------|
-| `get_company_info` | General company information | Name, SIRET, legal form, capital, fiscal year |
-| `get_bilan(section?)` | Balance sheet | Full actif/passif or a specific section |
-| `get_compte_resultat` | Income statement | Revenue, expenses, net result by category |
-| `get_tresorerie` | Cash flow data | Monthly inflows, outflows, balances |
-| `get_ratios` | Financial ratios | Gross margin, EBITDA, CAF, working capital, DSO, DPO |
-| `get_clients` | Top clients | Revenue and outstanding receivables per client |
-| `get_charges_personnel` | Payroll data | Gross salaries by position, employer contributions |
-| `get_immobilisations` | Fixed assets | Acquisition date, gross value, depreciation, net book value |
-| `get_budget_vs_reel` | Budget vs actual | Variance in absolute and percentage for revenue, expenses, result |
-| `get_tva` | VAT position | Deductible VAT, VAT payable |
-| `get_grand_livre(compte?)` | General ledger | Account balances, filterable by account number prefix |
-| `get_journal_entries(journal?, limit?)` | Journal entries | Accounting entries, filterable by journal code |
-
-### Utility tools
-
-| Tool | Description |
-|------|-------------|
-| `search_web(query, max_results?)` | DuckDuckGo web search. Returns titles, URLs, and snippets. |
-| `fetch_url(url)` | Fetches a URL and extracts its text content (up to 10,000 characters). |
-| `convert_to_fcfa(amount, from_currency?)` | Converts an amount to FCFA using fixed BCEAO rates (EUR) or approximate rates (USD, GBP, CHF, MAD). |
-
-### Adding a new tool
-
-1. Add a definition to the `TOOLS` array in `server.js` using the OpenAI function calling schema.
-2. Add a label to `TOOL_LABELS`.
-3. Add a `case` to `executeToolCallSync` (synchronous) or handle it in `executeToolCall` (async, for network operations).
-
-The model will automatically discover and use the new tool based on its description.
+When the model generates a report or export, a card appears in the conversation. Click "Ouvrir" to view in the slide-over panel. Click "Telecharger" to download.
 
 ---
 
 ## API Reference
 
-The server exposes a small HTTP API alongside the static file serving.
+### POST /v1/chat/stream
 
-### `POST /v1/chat/stream`
+Primary endpoint. Returns a Server-Sent Events stream.
 
-Primary endpoint. Accepts a message array and returns a Server-Sent Events stream.
+**Request body**
 
-**Request body:**
 ```json
 {
   "model": "numera-pro",
@@ -262,242 +298,212 @@ Primary endpoint. Accepts a message array and returns a Server-Sent Events strea
 }
 ```
 
-**SSE event types:**
+**SSE event schema**
 
-| Event type | Payload | Description |
-|------------|---------|-------------|
-| `start` | — | Processing has begun |
-| `tool_call` | `{ name, label }` | A tool is being invoked |
-| `tool_done` | `{ name, label }` | Tool invocation complete |
-| `text_delta` | `{ content }` | A text fragment from the model |
-| `done` | `{ tool_count }` | Stream complete |
-| `error` | `{ message }` | An error occurred |
+```
+data: {"type":"start"}
+data: {"type":"tool_call","name":"get_bilan","label":"Bilan comptable"}
+data: {"type":"tool_done","name":"get_bilan","label":"Bilan comptable"}
+data: {"type":"text_delta","content":"Voici le bilan "}
+data: {"type":"done","tool_count":1}
+```
 
-### `POST /v1/chat/completions`
+| type        | payload fields        | description                          |
+|-------------|-----------------------|--------------------------------------|
+| `start`     | —                     | Processing has begun                 |
+| `tool_call` | `name`, `label`       | Tool invocation started              |
+| `tool_done` | `name`, `label`       | Tool invocation complete             |
+| `text_delta`| `content`             | Text fragment (5 tokens per ~16 ms)  |
+| `done`      | `tool_count`          | Stream complete                      |
+| `error`     | `message`             | Fatal error, configuration message   |
 
-OpenAI-compatible synchronous endpoint. Returns a complete response after the full agentic loop. Useful for non-streaming clients or programmatic access.
+### POST /v1/chat/completions
 
-**Request / response format:** Standard OpenAI chat completions format.
+OpenAI-compatible synchronous endpoint. Waits for the full agentic loop, returns a standard completion object. Useful for non-streaming clients.
 
-### `POST /v1/upload`
+### POST /v1/upload
 
-Parses an uploaded document and returns its structured content.
+Parse a document and return structured data.
 
-**Request body:**
+**Request body**
+
 ```json
 {
-  "filename": "report.csv",
+  "filename": "data.csv",
   "mimeType": "text/csv",
-  "content": "<base64-encoded file content>"
+  "content": "<base64-encoded bytes>"
 }
 ```
 
-**Response (CSV example):**
+**Response (CSV)**
+
 ```json
 {
   "type": "csv",
-  "filename": "report.csv",
+  "filename": "data.csv",
   "headers": ["date", "montant", "libelle"],
-  "rows": [{ "date": "2025-01-01", "montant": "50000", "libelle": "Vente client A" }],
+  "rows": [{ "date": "2025-01-01", "montant": "50000", "libelle": "Vente" }],
   "row_count": 248
 }
 ```
 
-### `GET /v1/data`
+### GET /v1/health
+
+```json
+{
+  "status": "ok",
+  "version": "2.0.0",
+  "provider": "ollama",
+  "model": "llama3.1",
+  "data": "loaded",
+  "uptime": 342
+}
+```
+
+### GET /v1/tools
+
+Returns the full tool definition array as registered with the LLM. Useful for debugging.
+
+### GET /v1/data
 
 Returns the full `comptabilite.json` dataset.
 
-### `GET /v1/plan-comptable`
+### GET /v1/plan-comptable
 
 Returns the chart of accounts.
 
-### `GET /v1/tools`
-
-Returns the complete tool schema as registered with the LLM. Useful for debugging tool definitions.
-
-### `GET /v1/models`
-
-Returns a minimal OpenAI-compatible model list.
-
 ---
 
-## Data Schema
+## Tool Reference
 
-The accounting data is stored in `data/comptabilite.json`. The structure follows SYSCOHADA conventions.
+The model has access to 15 tools. All invocations are visible in the "Reflexion" panel.
 
-### Top-level keys
+### Accounting tools (src/tools/accounting.js)
 
-| Key | Type | Description |
-|-----|------|-------------|
-| `entreprise` | string | Company name |
-| `siret` | string | SIRET number |
-| `forme_juridique` | string | Legal form (SARL, SA, SAS, etc.) |
-| `capital_social` | number | Share capital (EUR) |
-| `date_ouverture` | string | Fiscal year start (YYYY-MM-DD) |
-| `date_cloture` | string | Fiscal year end (YYYY-MM-DD) |
-| `bilan_actif` | object | Balance sheet — assets |
-| `bilan_passif` | object | Balance sheet — liabilities and equity |
-| `compte_resultat` | object | Income statement |
-| `ratios` | object | Computed financial ratios |
-| `tresorerie_mensuelle` | array | Monthly cash flow (12 entries) |
-| `clients_principaux` | array | Top clients |
-| `immobilisations` | array | Fixed asset register |
-| `budget_vs_reel` | object | Budget comparison |
-| `ecritures_journal` | array | Journal entries |
-| `grand_livre` | object | General ledger by account number |
+| Tool                    | Description                                                         |
+|-------------------------|---------------------------------------------------------------------|
+| `get_company_info`      | Name, SIRET, legal form, capital, director, fiscal year             |
+| `get_bilan`             | Balance sheet: actif, passif, or complete                           |
+| `get_compte_resultat`   | Income statement: revenue, expenses, net result                     |
+| `get_tresorerie`        | Monthly cash flows: inflows, outflows, balances                     |
+| `get_ratios`            | Financial ratios: margin, EBITDA, CAF, WCR, DSO, DPO               |
+| `get_clients`           | Top clients: revenue and outstanding receivables                    |
+| `get_charges_personnel` | Payroll: gross salaries by position, employer contributions         |
+| `get_immobilisations`   | Fixed assets: acquisition, depreciation, net book value             |
+| `get_budget_vs_reel`    | Budget vs actual: variance in value and percentage                  |
+| `get_tva`               | VAT: deductible, payable                                            |
+| `get_grand_livre`       | General ledger: balances by account, filterable by account prefix   |
+| `get_journal_entries`   | Journal entries: filterable by journal code (VT, HA, BQ, OD)       |
 
-### Replacing the dataset
+### Web tools (src/tools/web.js)
 
-To analyze a different company, replace `data/comptabilite.json` with data matching the same schema. The model and all tools will automatically work with the new data — no code changes required.
+| Tool         | Description                                                               |
+|--------------|---------------------------------------------------------------------------|
+| `search_web` | DuckDuckGo search. Returns titles, URLs, snippets. No API key required.   |
+| `fetch_url`  | HTTP fetch and text extraction. Handles redirects. 10,000 char limit.     |
 
-A JSON Schema for `comptabilite.json` is available at `data/schema.json` (not yet generated — contribution welcome).
+### Currency tool (src/tools/currency.js)
+
+| Tool               | Description                                                           |
+|--------------------|-----------------------------------------------------------------------|
+| `convert_to_fcfa`  | Converts EUR, USD, GBP, CHF, MAD to FCFA. EUR rate is BCEAO fixed.  |
+
+### Adding a tool
+
+1. Add the JSON Schema definition to the `DEFINITIONS` array in the relevant module.
+2. Add a human-readable label to `LABELS`.
+3. Register the tool name in `handles()`.
+4. Add a `case` in `execute()` (return a plain object; async is supported).
+5. If the tool belongs to a new module, register it in `src/tools/index.js`.
+
+The model discovers tools exclusively through their `name` and `description` fields.
+Write precise, specific descriptions. Vague descriptions lead to missed or unnecessary calls.
 
 ---
 
 ## Document Support
 
-Document parsing requires optional npm packages. The server will return a descriptive error message if a required package is not installed.
-
-| Format | Extension(s) | Requires | Notes |
-|--------|-------------|----------|-------|
-| CSV | `.csv` | none | Handles both `,` and `;` separators, up to 200 rows previewed |
-| Excel | `.xlsx`, `.xls` | `xlsx` | All sheets returned |
-| Word | `.docx` | `mammoth` | Raw text extraction, no formatting |
-| PDF | `.pdf` | `pdf-parse` | Text-based PDFs only; scanned PDFs require OCR |
-| Plain text | `.txt`, `.md`, `.log` | none | Up to 50,000 characters |
-| Image | `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif` | none | Returns base64; analyzed by vision-capable models |
-
-Install all optional dependencies:
+| Format      | Extensions           | Requires      | Notes                                          |
+|-------------|----------------------|---------------|------------------------------------------------|
+| CSV         | `.csv`               | none          | Auto-detects `,` or `;` separator, 200 row cap |
+| Excel       | `.xlsx`, `.xls`      | `xlsx`        | All sheets returned                            |
+| Word        | `.docx`              | `mammoth`     | Raw text extraction                            |
+| PDF         | `.pdf`               | `pdf-parse`   | Text-based PDFs only                           |
+| Plain text  | `.txt`, `.md`, `.log`| none          | 50,000 character cap                           |
+| Image       | `.png`, `.jpg`, `.webp`, `.gif` | none | Returns base64, analyzed by vision-capable models |
 
 ```bash
-npm install
+npm install              # all optional dependencies
+npm install xlsx         # Excel only
+npm install mammoth      # Word only
+npm install pdf-parse    # PDF only
 ```
 
-Install individually:
+---
+
+## Docker
+
+### Standalone
 
 ```bash
-npm install xlsx          # Excel
-npm install mammoth       # Word
-npm install pdf-parse     # PDF
+docker build -f docker/Dockerfile -t numera .
+docker run -p 3002:3002 \
+    -e LLM_API_URL=http://host.docker.internal:3001/v1 \
+    -e LLM_MODEL=deepseek-v4-flash \
+    -v $(pwd)/data:/app/data:ro \
+    numera
 ```
 
----
+### Compose — with external LLM
 
-## Artifact System
-
-The model produces artifacts when a standalone document would be more useful than inline text — reports, financial dashboards, CSV exports, or structured summaries.
-
-### Artifact types
-
-**HTML** (`type="html"`): A complete HTML document with inline CSS. Rendered in a sandboxed iframe in the artifact panel. The model uses a neutral color palette consistent with the Numera interface.
-
-**Markdown** (`type="markdown"`): A structured document rendered with the same Markdown engine as the chat. Suitable for reports intended for copying into external tools.
-
-**CSV** (`type="csv"`): Tabular data rendered as a scrollable, sticky-header table. Downloadable as a `.csv` file.
-
-### Triggering artifact generation
-
-Phrase requests to indicate a need for a standalone output:
-
-```
-Génère un rapport complet du bilan en HTML
-Exporte les données clients en CSV
-Produis un document Markdown résumant l'exercice 2025
-Crée un tableau de bord HTML autonome avec graphiques
+```bash
+cp .env.example .env   # configure LLM_API_URL, LLM_API_KEY, LLM_MODEL
+docker compose up -d
 ```
 
-### Artifact format (for model fine-tuning or prompt engineering)
+### Compose — with Ollama
 
-The system prompt instructs the model to use the following syntax:
-
-```
-<artifact type="html|markdown|csv" title="Document title">
-content here
-</artifact>
+```bash
+docker compose --profile ollama up -d
+docker exec ollama ollama pull llama3.1
 ```
 
-The client extracts these blocks before Markdown parsing and renders them separately.
+### Compose — with Ollama and NVIDIA GPU
 
----
-
-## Web Search
-
-Web search uses DuckDuckGo's HTML endpoint (`html.duckduckgo.com`) with no API key. The scraper extracts result titles, decoded URLs, and snippets.
-
-### Limitations
-
-- DuckDuckGo HTML results are subject to rate limiting if queried too frequently.
-- The scraper may break if DuckDuckGo changes its HTML structure.
-- Results are in the language of the query; French queries return French-language results when available.
-
-### Replacing the search backend
-
-The `webSearch()` function in `server.js` can be replaced with any search API (Google Custom Search, Brave Search, SerpAPI) by modifying the function. The tool schema does not need to change.
-
-### URL fetch limitations
-
-`fetch_url()` performs a simple HTTP GET and strips HTML tags. It does not execute JavaScript, so single-page applications will return minimal content. The response is capped at 10,000 characters.
-
----
-
-## Currency Conversion
-
-Exchange rates are defined in `EXCHANGE_RATES` in `server.js`:
-
-```javascript
-const EXCHANGE_RATES = {
-  EUR: 655.957,   // Fixed rate (BCEAO)
-  USD: 610.5,
-  GBP: 773.0,
-  CHF: 686.0,
-  MAD: 61.0,
-  XOF: 1,
-};
+```bash
+# Requires nvidia-container-toolkit on the host
+docker compose --profile gpu up -d
+docker exec ollama ollama pull llama3.1
 ```
 
-The EUR/FCFA rate is the official fixed peg maintained by the BCEAO (Banque Centrale des Etats de l'Afrique de l'Ouest). The other rates are approximations and should be updated periodically for accuracy.
+### Health check
 
-To update rates without code changes, move `EXCHANGE_RATES` to a JSON file and reload it on demand.
+```bash
+curl http://localhost:3002/v1/health
+```
 
 ---
 
 ## Contributing
 
-### Reporting issues
+### Issues
 
-Open an issue with:
-- The question or action that triggered the problem
-- The server console output (start with `node server.js`)
-- The LLM model and API endpoint in use
+Include the server console output from startup and the LLM provider/model in use.
 
-### Adding tools
+### Adding a provider
 
-Tools are the primary extension point. A tool is a JSON Schema definition in `TOOLS` paired with an executor in `executeToolCallSync` (sync) or `executeToolCall` (async). The model discovers tools solely through their `name` and `description` fields.
-
-Good tool descriptions are specific, mention the data returned, and list concrete use cases. Vague descriptions cause the model to either ignore the tool or call it unnecessarily.
+Providers that implement `POST /v1/chat/completions` per the OpenAI specification work without code changes. To add a named preset, add an entry to the `PROVIDERS` map in `src/config.js` and extend `detectProvider()` to auto-detect the URL pattern.
 
 ### Modifying the system prompt
 
-`SYSTEM_PROMPT` in `server.js` controls the model's behavior. Changes take effect on the next request without restarting the server if you reload the module, or immediately after a restart.
+`src/agent/prompt.js` controls all model behaviour: output language, currency, chart format, insight format, and artifact format. Changes take effect on the next request after restart. The prompt currently enforces FCFA as the mandatory output currency and prohibits fabricated numbers.
 
-The prompt currently enforces:
-- FCFA as the mandatory output currency
-- Markdown formatting
-- The `<chart>`, `<insight>`, and `<artifact>` block formats
-- A prohibition on fabricated numbers
+### Replacing the accounting dataset
 
-### Adding document formats
-
-Extend `parseDocument()` in `server.js`. Each format handler receives `(filename, mimeType, buffer)` and must return a plain JSON object. The object is serialized and injected verbatim into the conversation context, so keep responses concise.
+Replace `data/comptabilite.json` with a dataset matching the same structure. All 12 accounting tools read from this file. No code changes are required.
 
 ---
 
 ## License
 
-MIT License. See `LICENSE` for details.
-
----
-
-## Acknowledgments
-
-Built on standard web platform APIs and OpenAI's function calling specification. No framework dependencies. Document parsing by [xlsx](https://github.com/SheetJS/sheetjs), [mammoth](https://github.com/mwilliamson/mammoth.js), and [pdf-parse](https://github.com/modesty/pdf-parse).
+MIT. See `LICENSE`.

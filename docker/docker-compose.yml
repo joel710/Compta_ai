@@ -1,0 +1,119 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Numera — Docker Compose
+#
+# Profiles:
+#   (default)    numera only — use with an external LLM endpoint
+#   ollama       numera + Ollama local inference
+#   gpu          numera + Ollama with NVIDIA GPU passthrough
+#
+# Usage:
+#   docker compose up                        # default
+#   docker compose --profile ollama up       # with Ollama
+#   docker compose --profile gpu up          # with Ollama + GPU
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: "3.9"
+
+services:
+
+  # ── Numera application ───────────────────────────────────────────────────
+  numera:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: numera:latest
+    container_name: numera
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3002}:3002"
+    environment:
+      PORT:            "3002"
+      LLM_PROVIDER:    "${LLM_PROVIDER:-custom}"
+      LLM_API_URL:     "${LLM_API_URL:-http://host.docker.internal:3001/v1}"
+      LLM_API_KEY:     "${LLM_API_KEY:-}"
+      LLM_MODEL:       "${LLM_MODEL:-deepseek-v4-flash}"
+      LLM_TEMPERATURE: "${LLM_TEMPERATURE:-0.2}"
+      LLM_MAX_TOKENS:  "${LLM_MAX_TOKENS:-4096}"
+      LLM_TIMEOUT:     "${LLM_TIMEOUT:-120000}"
+    volumes:
+      - ../data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3002/v1/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 10s
+      retries: 3
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # ── Ollama local inference (optional profile) ────────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    profiles: ["ollama", "gpu"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: "24h"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 5
+
+  # ── Ollama with GPU (NVIDIA) ─────────────────────────────────────────────
+  ollama-gpu:
+    image: ollama/ollama:latest
+    container_name: ollama-gpu
+    profiles: ["gpu"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: "24h"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # ── Numera configured for Ollama (optional, replaces numera in profile) ──
+  numera-ollama:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: numera:latest
+    container_name: numera-ollama
+    profiles: ["ollama", "gpu"]
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3002}:3002"
+    environment:
+      PORT:         "3002"
+      LLM_PROVIDER: "ollama"
+      LLM_API_URL:  "http://ollama:11434/v1"
+      LLM_API_KEY:  ""
+      LLM_MODEL:    "${LLM_MODEL:-llama3.1}"
+    volumes:
+      - ../data:/app/data:ro
+    depends_on:
+      ollama:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3002/v1/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  ollama_models:
+    driver: local
