@@ -1,0 +1,14 @@
+{
+  "name": "Numera — IA Comptable Afrique",
+  "short_name": "Numera",
+  "description": "Assistant comptable intelligent pour les entreprises africaines",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#6366f1",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "categories": ["finance", "business", "productivity"]
+}

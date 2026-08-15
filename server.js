@@ -12,20 +12,22 @@ loadData(config.server.dataDir);
 const server = http.createServer(router);
 
 server.listen(config.server.port, () => {
-  const { llm, server: srv } = config;
+  const { llm, server: srv, mode, auth } = config;
   const isLocal =
     llm.baseUrl.includes("localhost") || llm.baseUrl.includes("127.0.0.1");
   const keyStatus = llm.apiKey
     ? "set"
     : isLocal
-      ? "not required (local server)"
-      : "MISSING — set LLM_API_KEY";
+      ? "not required (local)"
+      : "MISSING";
 
-  const line = "  " + "─".repeat(51);
+  const line = "  " + "─".repeat(55);
 
   console.log("");
-  console.log("  Numera  v2.0.0");
+  console.log("  Numera  v3.0.0  —  IA Comptable Afrique");
   console.log(line);
+  console.log(`  Mode      ${mode === "saas" ? "SaaS (multi-tenant)" : "Local"}`);
+  console.log(`  Auth      ${auth.enabled ? "enabled" : "disabled"}`);
   console.log(`  Server    http://localhost:${srv.port}`);
   console.log(`  Provider  ${llm.provider}  @  ${llm.baseUrl}`);
   console.log(`  Model     ${llm.model}`);

@@ -1,0 +1,345 @@
+{
+  "entreprise": "Diallo & Fils SARL",
+  "siret": "SN-DKR-2021-04578",
+  "code_ape": "4711",
+  "forme_juridique": "SARL",
+  "capital_social": 5000000,
+  "date_cloture": "2025-12-31",
+  "date_ouverture": "2025-01-01",
+  "devise": "XOF",
+  "pays": "SN",
+  "zone": "UEMOA",
+  "systeme_comptable": "allege",
+  "regime_fiscal": "reel_simplifie",
+  "dirigeant": "Mamadou Diallo",
+  "expert_comptable": "Cabinet Ndoye & Associés",
+  "adresse": "45 Avenue Cheikh Anta Diop, Dakar-Plateau",
+  "telephone": "+221 33 821 45 67",
+  "ninea": "005412789 2G3",
+
+  "bilan_actif": {
+    "total_actif": 127500000,
+    "actif_immobilise": {
+      "total": 42000000,
+      "immobilisations_incorporelles": {
+        "total_brut": 3500000,
+        "amortissements": 1200000,
+        "total_net": 2300000,
+        "details": {
+          "logiciel_gestion": { "brut": 2500000, "amortissements": 1000000, "net": 1500000 },
+          "site_web": { "brut": 1000000, "amortissements": 200000, "net": 800000 }
+        }
+      },
+      "immobilisations_corporelles": {
+        "total_brut": 52000000,
+        "amortissements": 14500000,
+        "total_net": 37500000,
+        "details": {
+          "local_commercial": { "brut": 25000000, "amortissements": 5000000, "net": 20000000 },
+          "vehicule_livraison": { "brut": 12000000, "amortissements": 4800000, "net": 7200000 },
+          "materiel_informatique": { "brut": 3500000, "amortissements": 2100000, "net": 1400000 },
+          "mobilier_magasin": { "brut": 8000000, "amortissements": 1600000, "net": 6400000 },
+          "chambre_froide": { "brut": 3500000, "amortissements": 1000000, "net": 2500000 }
+        }
+      },
+      "immobilisations_financieres": {
+        "total_net": 2200000,
+        "details": {
+          "depot_garantie_bail": { "net": 1500000 },
+          "caution_douane": { "net": 700000 }
+        }
+      }
+    },
+    "actif_circulant": {
+      "total": 84000000,
+      "stocks": {
+        "total_net": 35000000,
+        "details": {
+          "marchandises_generales": 22000000,
+          "produits_alimentaires": 8000000,
+          "emballages": 5000000
+        }
+      },
+      "creances": {
+        "total_net": 28500000,
+        "details": {
+          "clients": { "brut": 25000000, "provisions": 1500000, "net": 23500000 },
+          "avances_fournisseurs": 2000000,
+          "tva_deductible": 3000000
+        }
+      },
+      "disponibilites": {
+        "total": 20500000,
+        "details": {
+          "banque_cbao": 8500000,
+          "banque_boa": 4200000,
+          "orange_money": 3800000,
+          "wave": 2500000,
+          "caisse": 1500000
+        }
+      }
+    },
+    "charges_constatees_avance": 1500000
+  },
+
+  "bilan_passif": {
+    "total_passif": 127500000,
+    "capitaux_propres": {
+      "total": 52000000,
+      "details": {
+        "capital_social": 5000000,
+        "reserve_legale": 500000,
+        "autres_reserves": 8000000,
+        "report_a_nouveau": 22500000,
+        "resultat_exercice": 16000000
+      }
+    },
+    "provisions": {
+      "total": 3500000,
+      "details": {
+        "provisions_risques": 2000000,
+        "provisions_charges": 1500000
+      }
+    },
+    "dettes": {
+      "total": 72000000,
+      "details": {
+        "emprunts_bancaires": 18000000,
+        "fournisseurs": {
+          "total": 38000000,
+          "details": {
+            "fournisseurs_locaux": 22000000,
+            "fournisseurs_import": 16000000
+          }
+        },
+        "dettes_fiscales_sociales": {
+          "total": 14000000,
+          "details": {
+            "tva_a_decaisser": 4500000,
+            "impot_bic": 3200000,
+            "charges_sociales_ipres": 2800000,
+            "salaires_nets": 2500000,
+            "patente": 1000000
+          }
+        },
+        "autres_dettes": 2000000
+      }
+    }
+  },
+
+  "compte_resultat": {
+    "total_produits": 285000000,
+    "total_charges": 269000000,
+    "resultat_net": 16000000,
+    "produits_exploitation": {
+      "total": 280000000,
+      "details": {
+        "ventes_marchandises": {
+          "total": 245000000,
+          "details": {
+            "alimentation_generale": 120000000,
+            "boissons": 55000000,
+            "produits_entretien": 35000000,
+            "cosmetiques": 20000000,
+            "divers": 15000000
+          }
+        },
+        "prestations_services": {
+          "total": 25000000,
+          "details": {
+            "livraisons": 15000000,
+            "services_mobile_money": 10000000
+          }
+        },
+        "produits_accessoires": 8000000,
+        "subventions_exploitation": 2000000
+      }
+    },
+    "produits_financiers": {
+      "total": 1500000,
+      "details": {
+        "interets_comptes": 1500000
+      }
+    },
+    "produits_exceptionnels": {
+      "total": 3500000,
+      "details": {
+        "vente_ancien_vehicule": 3500000
+      }
+    },
+    "charges_exploitation": {
+      "total": 252000000,
+      "details": {
+        "achats_marchandises": {
+          "total": 175000000,
+          "details": {
+            "achats_locaux": 110000000,
+            "importations": 65000000
+          }
+        },
+        "services_externes": {
+          "total": 22000000,
+          "details": {
+            "loyer_magasin": 6000000,
+            "electricite_eau": 3600000,
+            "transport_marchandises": 5500000,
+            "assurances": 2400000,
+            "telecom_internet": 1800000,
+            "entretien": 1500000,
+            "publicite": 1200000
+          }
+        },
+        "impots_taxes": 8500000,
+        "salaires_bruts": {
+          "total": 32000000,
+          "details": {
+            "gerant": 9600000,
+            "caissiers": { "total": 7200000, "nombre": 3 },
+            "magasiniers": { "total": 6000000, "nombre": 2 },
+            "livreur": 4800000,
+            "agent_commercial": 4400000
+          }
+        },
+        "charges_sociales_patronales": 8500000,
+        "dotations_amortissements": 6000000
+      }
+    },
+    "charges_financieres": {
+      "total": 4500000,
+      "details": {
+        "interets_emprunts": 3200000,
+        "frais_bancaires": 800000,
+        "frais_mobile_money": 500000
+      }
+    },
+    "charges_exceptionnelles": {
+      "total": 12500000,
+      "details": {
+        "pertes_marchandises": 8000000,
+        "amendes": 500000,
+        "vnc_vehicule_cede": 4000000
+      }
+    }
+  },
+
+  "ratios": {
+    "marge_brute": { "valeur": 110000000, "pourcentage_ca": 38.6 },
+    "excedent_brut_exploitation": { "valeur": 28000000, "pourcentage_ca": 9.8 },
+    "resultat_net_part_ca": { "pourcentage": 5.6 },
+    "capacite_autofinancement": { "valeur": 22000000 },
+    "fonds_roulement": { "valeur": 10000000 },
+    "besoin_fonds_roulement": { "valeur": -10500000 },
+    "tresorerie_nette": { "valeur": 20500000 },
+    "ratio_endettement": { "pourcentage": 34.6 },
+    "ratio_autonomie_financiere": { "pourcentage": 40.8 },
+    "ratio_liquidite_generale": { "valeur": 1.17 },
+    "delai_reglement_clients": { "jours": 30 },
+    "delai_reglement_fournisseurs": { "jours": 48 },
+    "rotation_stocks": { "jours": 45 }
+  },
+
+  "tresorerie_mensuelle": [
+    { "mois": "Janvier", "entrees": 22000000, "sorties": 19500000, "solde": 15000000 },
+    { "mois": "Février", "entrees": 20000000, "sorties": 18000000, "solde": 17000000 },
+    { "mois": "Mars", "entrees": 25000000, "sorties": 22000000, "solde": 20000000 },
+    { "mois": "Avril", "entrees": 23000000, "sorties": 21000000, "solde": 22000000 },
+    { "mois": "Mai", "entrees": 21000000, "sorties": 20000000, "solde": 23000000 },
+    { "mois": "Juin", "entrees": 28000000, "sorties": 24000000, "solde": 27000000 },
+    { "mois": "Juillet", "entrees": 24000000, "sorties": 22500000, "solde": 28500000 },
+    { "mois": "Août", "entrees": 19000000, "sorties": 21000000, "solde": 26500000 },
+    { "mois": "Septembre", "entrees": 26000000, "sorties": 23000000, "solde": 29500000 },
+    { "mois": "Octobre", "entrees": 27000000, "sorties": 25000000, "solde": 31500000 },
+    { "mois": "Novembre", "entrees": 30000000, "sorties": 26000000, "solde": 35500000 },
+    { "mois": "Décembre", "entrees": 35000000, "sorties": 50500000, "solde": 20500000 }
+  ],
+
+  "clients_principaux": [
+    { "nom": "Hotel Teranga Palace", "ca": 35000000, "secteur": "Hôtellerie", "encours": 5000000 },
+    { "nom": "Restaurant Chez Fatou", "ca": 28000000, "secteur": "Restauration", "encours": 3500000 },
+    { "nom": "Superette Ndoye", "ca": 22000000, "secteur": "Distribution", "encours": 0 },
+    { "nom": "Ecole Mariama Ba", "ca": 18000000, "secteur": "Education", "encours": 4000000 },
+    { "nom": "Clinique Pasteur", "ca": 15000000, "secteur": "Santé", "encours": 6000000 },
+    { "nom": "Bureau Khadim Tech", "ca": 12000000, "secteur": "Tech", "encours": 2000000 },
+    { "nom": "Garage Baye Fall", "ca": 9000000, "secteur": "Auto", "encours": 1500000 },
+    { "nom": "Atelier Couture Awa", "ca": 7000000, "secteur": "Mode", "encours": 0 }
+  ],
+
+  "immobilisations": [
+    { "designation": "Local commercial Dakar-Plateau", "date_acquisition": "2021-06-15", "valeur_acquisition": 25000000, "duree_amortissement": 20, "amortissement_annuel": 1250000, "vnc": 20000000 },
+    { "designation": "Véhicule Renault Kangoo (livraison)", "date_acquisition": "2022-01-10", "valeur_acquisition": 12000000, "duree_amortissement": 5, "amortissement_annuel": 2400000, "vnc": 7200000 },
+    { "designation": "Chambre froide Carrier", "date_acquisition": "2023-03-01", "valeur_acquisition": 3500000, "duree_amortissement": 7, "amortissement_annuel": 500000, "vnc": 2500000 },
+    { "designation": "Caisse enregistreuse + terminal", "date_acquisition": "2024-01-15", "valeur_acquisition": 1500000, "duree_amortissement": 3, "amortissement_annuel": 500000, "vnc": 750000 },
+    { "designation": "Rayonnage et présentoirs", "date_acquisition": "2021-06-15", "valeur_acquisition": 8000000, "duree_amortissement": 10, "amortissement_annuel": 800000, "vnc": 6400000 },
+    { "designation": "PC gestion + logiciel comptable", "date_acquisition": "2024-06-01", "valeur_acquisition": 2000000, "duree_amortissement": 3, "amortissement_annuel": 667000, "vnc": 1400000 }
+  ],
+
+  "budget_vs_reel": {
+    "produits": {
+      "budget": 270000000,
+      "reel": 285000000,
+      "ecart": 15000000,
+      "ecart_pourcentage": 5.6
+    },
+    "charges": {
+      "budget": 255000000,
+      "reel": 269000000,
+      "ecart": 14000000,
+      "ecart_pourcentage": 5.5
+    },
+    "resultat": {
+      "budget": 15000000,
+      "reel": 16000000,
+      "ecart": 1000000,
+      "ecart_pourcentage": 6.7
+    }
+  },
+
+  "mobile_money": [
+    { "date": "2025-01-05", "operateur": "wave", "type": "entree", "montant": 450000, "reference": "WAV-2025-001", "description": "Paiement Hotel Teranga", "rapproche": true },
+    { "date": "2025-01-08", "operateur": "orange_money", "type": "entree", "montant": 280000, "reference": "OM-2025-001", "description": "Vente comptoir client Diop", "rapproche": true },
+    { "date": "2025-01-12", "operateur": "wave", "type": "sortie", "montant": 150000, "reference": "WAV-2025-002", "description": "Achat fruits marche Kermel", "rapproche": true },
+    { "date": "2025-01-15", "operateur": "orange_money", "type": "entree", "montant": 520000, "reference": "OM-2025-002", "description": "Restaurant Chez Fatou livraison", "rapproche": true },
+    { "date": "2025-01-20", "operateur": "wave", "type": "sortie", "montant": 85000, "reference": "WAV-2025-003", "description": "Recharge telephonique equipe", "rapproche": false },
+    { "date": "2025-02-03", "operateur": "wave", "type": "entree", "montant": 380000, "reference": "WAV-2025-004", "description": "Ecole Mariama Ba fournitures", "rapproche": true },
+    { "date": "2025-02-10", "operateur": "orange_money", "type": "sortie", "montant": 1200000, "reference": "OM-2025-003", "description": "Paiement fournisseur Touba Import", "rapproche": true },
+    { "date": "2025-02-15", "operateur": "mtn_momo", "type": "entree", "montant": 195000, "reference": "MTN-2025-001", "description": "Client passage boutique", "rapproche": false },
+    { "date": "2025-02-28", "operateur": "wave", "type": "entree", "montant": 750000, "reference": "WAV-2025-005", "description": "Clinique Pasteur commande mensuelle", "rapproche": true },
+    { "date": "2025-03-05", "operateur": "orange_money", "type": "entree", "montant": 320000, "reference": "OM-2025-004", "description": "Vente diverse comptoir", "rapproche": true },
+    { "date": "2025-03-12", "operateur": "wave", "type": "sortie", "montant": 2500000, "reference": "WAV-2025-006", "description": "Achat marchandises grossiste", "rapproche": true },
+    { "date": "2025-03-18", "operateur": "wave", "type": "entree", "montant": 680000, "reference": "WAV-2025-007", "description": "Bureau Khadim Tech commande", "rapproche": true },
+    { "date": "2025-03-25", "operateur": "orange_money", "type": "sortie", "montant": 450000, "reference": "OM-2025-005", "description": "Salaire livreur Moussa", "rapproche": true },
+    { "date": "2025-04-02", "operateur": "wave", "type": "entree", "montant": 920000, "reference": "WAV-2025-008", "description": "Hotel Teranga commande boissons", "rapproche": false },
+    { "date": "2025-04-10", "operateur": "wave", "type": "sortie", "montant": 180000, "reference": "WAV-2025-009", "description": "Entretien vehicule", "rapproche": true }
+  ],
+
+  "ecritures_journal": [
+    { "date": "2025-01-05", "piece": "VT-001", "libelle": "Vente Hotel Teranga - alimentation", "compte_debit": "411", "compte_credit": "701", "montant": 3500000, "tva": 630000, "journal": "VT" },
+    { "date": "2025-01-15", "piece": "HA-001", "libelle": "Achat marchandises Touba Import", "compte_debit": "601", "compte_credit": "401", "montant": 8500000, "tva": 1530000, "journal": "HA" },
+    { "date": "2025-01-31", "piece": "PAYE-01", "libelle": "Salaires janvier 2025", "compte_debit": "641", "compte_credit": "421", "montant": 2667000, "journal": "OD" },
+    { "date": "2025-01-31", "piece": "PAYE-01-C", "libelle": "Charges sociales IPRES janvier", "compte_debit": "645", "compte_credit": "431", "montant": 708000, "journal": "OD" },
+    { "date": "2025-02-05", "piece": "VT-002", "libelle": "Vente Restaurant Chez Fatou", "compte_debit": "411", "compte_credit": "701", "montant": 2800000, "tva": 504000, "journal": "VT" },
+    { "date": "2025-02-20", "piece": "HA-002", "libelle": "Importation boissons Dubai", "compte_debit": "601", "compte_credit": "401", "montant": 12000000, "tva": 2160000, "journal": "HA" },
+    { "date": "2025-03-10", "piece": "VT-003", "libelle": "Vente Ecole Mariama Ba fournitures", "compte_debit": "411", "compte_credit": "701", "montant": 1800000, "tva": 324000, "journal": "VT" },
+    { "date": "2025-03-15", "piece": "BQ-001", "libelle": "Loyer magasin T1", "compte_debit": "613", "compte_credit": "512", "montant": 1500000, "journal": "BQ" },
+    { "date": "2025-04-05", "piece": "VT-004", "libelle": "Vente Clinique Pasteur produits hygiene", "compte_debit": "411", "compte_credit": "701", "montant": 2200000, "tva": 396000, "journal": "VT" },
+    { "date": "2025-05-10", "piece": "HA-003", "libelle": "Achat produits entretien grossiste Dakar", "compte_debit": "601", "compte_credit": "401", "montant": 5500000, "tva": 990000, "journal": "HA" },
+    { "date": "2025-06-30", "piece": "PAYE-06", "libelle": "Salaires juin 2025", "compte_debit": "641", "compte_credit": "421", "montant": 2667000, "journal": "OD" },
+    { "date": "2025-07-15", "piece": "VT-005", "libelle": "Vente diverse comptoir juillet", "compte_debit": "411", "compte_credit": "701", "montant": 4500000, "tva": 810000, "journal": "VT" },
+    { "date": "2025-09-01", "piece": "HA-004", "libelle": "Renouvellement stock Ramadan", "compte_debit": "601", "compte_credit": "401", "montant": 15000000, "tva": 2700000, "journal": "HA" },
+    { "date": "2025-10-15", "piece": "VT-006", "libelle": "Vente Hotel Teranga commande speciale", "compte_debit": "411", "compte_credit": "701", "montant": 5800000, "tva": 1044000, "journal": "VT" },
+    { "date": "2025-12-31", "piece": "AMORT-25", "libelle": "Dotation amortissements 2025", "compte_debit": "681", "compte_credit": "28", "montant": 6000000, "journal": "OD" }
+  ],
+
+  "grand_livre": {
+    "411": { "nom": "Clients", "solde_debut": 18000000, "mouvements_debit": 285000000, "mouvements_credit": 261500000, "solde_fin": 23500000 },
+    "701": { "nom": "Ventes de marchandises", "solde_debut": 0, "mouvements_debit": 0, "mouvements_credit": 245000000, "solde_fin": 245000000 },
+    "601": { "nom": "Achats de marchandises", "solde_debut": 0, "mouvements_debit": 175000000, "mouvements_credit": 0, "solde_fin": 175000000 },
+    "512": { "nom": "Banques", "solde_debut": 10000000, "mouvements_debit": 195000000, "mouvements_credit": 192300000, "solde_fin": 12700000 },
+    "641": { "nom": "Salaires bruts", "solde_debut": 0, "mouvements_debit": 32000000, "mouvements_credit": 0, "solde_fin": 32000000 },
+    "645": { "nom": "Charges sociales", "solde_debut": 0, "mouvements_debit": 8500000, "mouvements_credit": 0, "solde_fin": 8500000 },
+    "401": { "nom": "Fournisseurs", "solde_debut": 25000000, "mouvements_debit": 162000000, "mouvements_credit": 175000000, "solde_fin": 38000000 },
+    "613": { "nom": "Locations", "solde_debut": 0, "mouvements_debit": 6000000, "mouvements_credit": 0, "solde_fin": 6000000 },
+    "164": { "nom": "Emprunts bancaires", "solde_debut": 24000000, "mouvements_debit": 6000000, "mouvements_credit": 0, "solde_fin": 18000000 },
+    "681": { "nom": "Dotations aux amortissements", "solde_debut": 0, "mouvements_debit": 6000000, "mouvements_credit": 0, "solde_fin": 6000000 }
+  }
+}

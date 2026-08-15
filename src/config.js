@@ -3,7 +3,6 @@
 const path = require("path");
 
 // ── Provider presets ──────────────────────────────────────────────────────────
-// baseUrl must include /v1. Model is the default when LLM_MODEL is not set.
 
 const PROVIDERS = {
   openai: {
@@ -58,7 +57,6 @@ const PROVIDERS = {
   },
 };
 
-// Auto-detect provider from URL when LLM_PROVIDER is not explicitly set
 function detectProvider(rawUrl) {
   const u = (rawUrl || "").toLowerCase();
   if (u.includes("openai.com")) return "openai";
@@ -86,6 +84,20 @@ const config = {
     port: parseInt(process.env.PORT || "3002", 10),
     dataDir: path.join(__dirname, "..", "data"),
     publicDir: path.join(__dirname, "..", "public"),
+    companiesDir: path.join(__dirname, "..", "data", "companies"),
+  },
+
+  // Mode: "local" (single user) or "saas" (multi-tenant with auth)
+  mode: process.env.NUMERA_MODE || "local",
+
+  // Auth (used in SaaS mode, optional in local mode)
+  auth: {
+    enabled: (process.env.AUTH_ENABLED || "false") === "true",
+    secret: process.env.AUTH_SECRET || "numera-local-dev",
+    tokenExpiry: parseInt(process.env.AUTH_TOKEN_EXPIRY || "86400", 10),
+    // Default admin credentials (change in production)
+    defaultUser: process.env.AUTH_USER || "admin",
+    defaultPass: process.env.AUTH_PASS || "numera2025",
   },
 
   llm: {
@@ -103,7 +115,6 @@ const config = {
   },
 
   // Exchange rates: 1 source unit = X FCFA
-  // EUR rate is the official fixed BCEAO peg (UEMOA/CEMAC zones)
   exchange: {
     EUR: 655.957,
     USD: 610.5,
@@ -111,7 +122,38 @@ const config = {
     CHF: 686.0,
     MAD: 61.0,
     XOF: 1,
-    XAF: 1, // CEMAC franc, parity with XOF
+    XAF: 1,
+    GHS: 38.5,
+    NGN: 0.38,
+    GNF: 0.071,
+    CDF: 0.22,
+    MGA: 0.13,
+    KES: 4.7,
+    TZS: 0.24,
+    RWF: 0.47,
+    MRU: 15.4,
+    CVE: 5.95,
+  },
+
+  // Fiscal configuration by country
+  fiscal: {
+    SN: { name: "Sénégal", zone: "UEMOA", tva: 18, bic: 30, patente: true, cgu_seuil: 50000000, cnss: "IPRES", platform: "e-Tax" },
+    CI: { name: "Côte d'Ivoire", zone: "UEMOA", tva: 18, bic: 25, patente: true, cgu_seuil: 50000000, cnss: "CNPS", platform: "eSINTAX" },
+    ML: { name: "Mali", zone: "UEMOA", tva: 18, bic: 30, patente: true, cgu_seuil: 50000000, cnss: "INPS", platform: "DGI" },
+    BF: { name: "Burkina Faso", zone: "UEMOA", tva: 18, bic: 27.5, patente: true, cgu_seuil: 50000000, cnss: "CNSS", platform: "eSINTAX" },
+    BJ: { name: "Bénin", zone: "UEMOA", tva: 18, bic: 30, patente: true, cgu_seuil: 50000000, cnss: "CNSS", platform: "e-Services" },
+    TG: { name: "Togo", zone: "UEMOA", tva: 18, bic: 27, patente: true, cgu_seuil: 60000000, cnss: "CNSS", platform: "e-Tax" },
+    NE: { name: "Niger", zone: "UEMOA", tva: 19, bic: 30, patente: true, cgu_seuil: 50000000, cnss: "CNSS", platform: "DGI" },
+    GW: { name: "Guinée-Bissau", zone: "UEMOA", tva: 15, bic: 25, patente: true, cgu_seuil: 50000000, cnss: "INSS", platform: "DGI" },
+    CM: { name: "Cameroun", zone: "CEMAC", tva: 19.25, bic: 33, patente: true, cgu_seuil: 50000000, cnss: "CNPS", platform: "eSYGTAX" },
+    GA: { name: "Gabon", zone: "CEMAC", tva: 18, bic: 30, patente: true, cgu_seuil: 60000000, cnss: "CNSS", platform: "e-Tax" },
+    CG: { name: "Congo", zone: "CEMAC", tva: 18.9, bic: 30, patente: true, cgu_seuil: 50000000, cnss: "CNSS", platform: "DGI" },
+    TD: { name: "Tchad", zone: "CEMAC", tva: 18, bic: 35, patente: true, cgu_seuil: 50000000, cnss: "CNPS", platform: "DGI" },
+    CF: { name: "Centrafrique", zone: "CEMAC", tva: 19, bic: 30, patente: true, cgu_seuil: 50000000, cnss: "CNSS", platform: "DGI" },
+    GQ: { name: "Guinée Équatoriale", zone: "CEMAC", tva: 15, bic: 35, patente: true, cgu_seuil: 50000000, cnss: "INSESO", platform: "DGI" },
+    KM: { name: "Comores", zone: "OHADA", tva: 10, bic: 35, patente: true, cgu_seuil: 30000000, cnss: "CNSS", platform: "DGI" },
+    GN: { name: "Guinée Conakry", zone: "OHADA", tva: 18, bic: 35, patente: true, cgu_seuil: 50000000, cnss: "CNSS", platform: "DGI" },
+    CD: { name: "RD Congo", zone: "OHADA", tva: 16, bic: 30, patente: true, cgu_seuil: 80000000, cnss: "CNSS", platform: "DGI" },
   },
 };
 

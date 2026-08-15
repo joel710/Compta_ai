@@ -1,0 +1,108 @@
+{
+  "entreprise": "TechInnov SARL",
+  "siret": "852 369 147 00012",
+  "exercice": "2025",
+  "plan_comptable": {
+    "classe_1": {
+      "nom": "Capitaux propres, dettes et provisions",
+      "comptes": {
+        "101": "Capital social",
+        "106": "Réserves",
+        "110": "Report à nouveau",
+        "120": "Résultat de l'exercice",
+        "151": "Provisions pour risques",
+        "155": "Provisions pour charges",
+        "164": "Emprunts bancaires",
+        "166": "Dettes financières",
+        "401": "Fournisseurs",
+        "411": "Clients",
+        "421": "Personnel - Rémunérations dues",
+        "431": "Sécurité sociale",
+        "437": "Autres organismes sociaux",
+        "444": "État - Impôts sur les bénéfices",
+        "445": "État - TVA",
+        "4455": "TVA à décaisser",
+        "4456": "TVA déductible",
+        "4457": "TVA collectée",
+        "455": "Associés - Comptes courants",
+        "467": "Autres comptes débiteurs/créditeurs",
+        "486": "Charges constatées d'avance",
+        "487": "Produits constatés d'avance",
+        "512": "Banque"
+      }
+    },
+    "classe_6": {
+      "nom": "Charges d'exploitation",
+      "comptes": {
+        "601": "Achats de marchandises",
+        "602": "Achats de matières premières",
+        "604": "Achats d'études et prestations",
+        "606": "Achats non stockés (eau, électricité)",
+        "607": "Achats de services",
+        "611": "Sous-traitance générale",
+        "613": "Locations",
+        "615": "Entretien et réparations",
+        "616": "Primes d'assurance",
+        "617": "Études et recherches",
+        "618": "Documentation et divers",
+        "621": "Personnel extérieur",
+        "622": "Honoraires",
+        "623": "Publicité, relations publiques",
+        "624": "Transports",
+        "625": "Déplacements et missions",
+        "626": "Frais postaux et télécoms",
+        "627": "Services bancaires",
+        "631": "Impôts et taxes",
+        "641": "Salaires bruts",
+        "645": "Charges sociales patronales",
+        "647": "Autres charges sociales",
+        "661": "Charges d'intérêts",
+        "665": "Escomptes accordés",
+        "671": "Charges exceptionnelles",
+        "675": "Valeurs comptables des éléments d'actif cédés",
+        "681": "Dotations aux amortissements"
+      }
+    },
+    "classe_7": {
+      "nom": "Produits d'exploitation",
+      "comptes": {
+        "701": "Ventes de marchandises",
+        "704": "Prestations de services",
+        "706": "Produits des activités annexes",
+        "708": "Autres produits d'exploitation",
+        "713": "Variation des stocks",
+        "740": "Subventions d'exploitation",
+        "751": "Redevances de brevets",
+        "752": "Revenus des immeubles",
+        "755": "Quote-part de résultat sur opérations",
+        "761": "Produits de participations",
+        "764": "Revenus des VMP",
+        "765": "Escomptes obtenus",
+        "771": "Produits exceptionnels",
+        "775": "Produits de cession d'éléments d'actif",
+        "781": "Reprises sur provisions",
+        "791": "Transferts de charges"
+      }
+    },
+    "classe_2_3": {
+      "nom": "Immobilisations et stocks",
+      "comptes": {
+        "205": "Logiciels et licences",
+        "207": "Fonds commercial",
+        "211": "Terrains",
+        "213": "Constructions",
+        "215": "Installations techniques et matériel",
+        "218": "Matériel de transport",
+        "2183": "Matériel informatique",
+        "2184": "Mobilier de bureau",
+        "275": "Dépôts et cautionnements",
+        "2813": "Amort. constructions",
+        "2815": "Amort. installations techniques",
+        "2818": "Amort. autres immobilisations",
+        "310": "Stocks de matières premières",
+        "355": "Stocks de produits finis",
+        "370": "Stocks de marchandises"
+      }
+    }
+  }
+}

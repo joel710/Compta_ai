@@ -1,30 +1,21 @@
 "use strict";
 
-const accounting = require("./accounting");
-const web        = require("./web");
-const currency   = require("./currency");
+const accounting  = require("./accounting");
+const web         = require("./web");
+const currency    = require("./currency");
+const fiscal      = require("./fiscal");
+const mobileMoney = require("./mobile_money");
 
-// Aggregate tool definitions for the LLM
-const DEFINITIONS = [
-  ...accounting.DEFINITIONS,
-  ...web.DEFINITIONS,
-  ...currency.DEFINITIONS,
-];
+const modules = [accounting, web, currency, fiscal, mobileMoney];
 
-// Human-readable labels for UI display
-const LABELS = {
-  ...accounting.LABELS,
-  ...web.LABELS,
-  ...currency.LABELS,
-};
+const DEFINITIONS = modules.flatMap((m) => m.DEFINITIONS);
 
-/**
- * Dispatch a tool call to the appropriate module.
- */
+const LABELS = Object.assign({}, ...modules.map((m) => m.LABELS));
+
 async function execute(name, args) {
-  if (accounting.handles(name)) return accounting.execute(name, args);
-  if (web.handles(name))        return web.execute(name, args);
-  if (currency.handles(name))   return currency.execute(name, args);
+  for (const m of modules) {
+    if (m.handles(name)) return m.execute(name, args);
+  }
   return { error: `Unknown tool: ${name}` };
 }
 

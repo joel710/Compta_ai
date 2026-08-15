@@ -1,8 +1,8 @@
 "use strict";
 
-const { getComptabilite, getPlanComptable } = require("../data");
-const { DEFINITIONS }                       = require("../tools");
-const config                                = require("../config");
+const { getComptabilite, getPlanComptable, getCompanies, getCurrentCompany } = require("../data");
+const { DEFINITIONS } = require("../tools");
+const config          = require("../config");
 
 function json(res, data, status = 200) {
   res.writeHead(status, { "Content-Type": "application/json" });
@@ -28,25 +28,35 @@ function toolsList(req, res) {
 function modelsList(req, res) {
   json(res, {
     object: "list",
-    data  : [{
-      id      : config.llm.model,
-      object  : "model",
-      created : Math.floor(Date.now() / 1000),
+    data: [{
+      id: config.llm.model,
+      object: "model",
+      created: Math.floor(Date.now() / 1000),
       owned_by: `numera/${config.llm.provider}`,
     }],
+  });
+}
+
+function companies(req, res) {
+  json(res, {
+    companies: getCompanies(),
+    current: getCurrentCompany(),
   });
 }
 
 function health(req, res) {
   const d = getComptabilite();
   json(res, {
-    status  : "ok",
-    version : "2.0.0",
+    status: "ok",
+    version: "3.0.0",
     provider: config.llm.provider,
-    model   : config.llm.model,
-    data    : d ? "loaded" : "not_loaded",
-    uptime  : Math.floor(process.uptime()),
+    model: config.llm.model,
+    mode: config.mode,
+    data: d ? "loaded" : "not_loaded",
+    company: d?.entreprise || null,
+    pays: d?.pays || null,
+    uptime: Math.floor(process.uptime()),
   });
 }
 
-module.exports = { accountingData, planComptable, toolsList, modelsList, health };
+module.exports = { accountingData, planComptable, toolsList, modelsList, companies, health };

@@ -1,1769 +1,831 @@
 <!doctype html>
 <html lang="fr">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Numera — IA Comptable</title>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Numera — IA Comptable</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
 
-        <!-- CDN Dependencies -->
-        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-        <link
-            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-            rel="stylesheet"
-        />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;500;600&display=swap"
-            rel="stylesheet"
-        />
+  <!-- CDN with local fallback strategy -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 
-        <script>
-            tailwind.config = {
-                darkMode: "class",
-                theme: {
-                    extend: {
-                        colors: {
-                            "on-secondary-fixed": "#0c1d2b",
-                            "secondary-container": "#d3e4f8",
-                            "on-primary": "#ffffff",
-                            "on-tertiary": "#ffffff",
-                            "on-secondary-fixed-variant": "#394858",
-                            "tertiary-fixed-dim": "#add461",
-                            "on-error": "#ffffff",
-                            "on-primary-fixed": "#1c1b1b",
-                            "on-error-container": "#93000a",
-                            "primary-container": "#1c1b1b",
-                            "surface-container": "#efeeec",
-                            background: "#faf9f7",
-                            "on-surface": "#1a1c1b",
-                            "on-tertiary-container": "#6c8f24",
-                            "on-primary-fixed-variant": "#474746",
-                            "on-secondary-container": "#566677",
-                            tertiary: "#000000",
-                            "on-primary-container": "#858383",
-                            "on-background": "#1a1c1b",
-                            "surface-container-high": "#e9e8e6",
-                            "outline-variant": "#c4c7c7",
-                            "inverse-surface": "#2f3130",
-                            "surface-variant": "#e3e2e0",
-                            outline: "#747878",
-                            "on-tertiary-fixed-variant": "#364e00",
-                            "secondary-fixed": "#d3e4f8",
-                            "primary-fixed": "#e5e2e1",
-                            error: "#ba1a1a",
-                            "secondary-fixed-dim": "#b8c8db",
-                            "tertiary-fixed": "#c8f17a",
-                            "surface-dim": "#dadad8",
-                            "primary-fixed-dim": "#c8c6c5",
-                            "on-surface-variant": "#444748",
-                            "tertiary-container": "#131f00",
-                            secondary: "#506071",
-                            "surface-container-low": "#f4f3f1",
-                            surface: "#faf9f7",
-                            "on-tertiary-fixed": "#131f00",
-                            "surface-bright": "#faf9f7",
-                            "surface-container-lowest": "#ffffff",
-                            primary: "#000000",
-                            "surface-tint": "#5f5e5e",
-                            "surface-container-highest": "#e3e2e0",
-                            "inverse-on-surface": "#f1f1ef",
-                            "on-secondary": "#ffffff",
-                            "inverse-primary": "#c8c6c5",
-                            "error-container": "#ffdad6",
-                        },
-                        borderRadius: {
-                            DEFAULT: "0.25rem",
-                            lg: "0.5rem",
-                            xl: "0.75rem",
-                            full: "9999px",
-                        },
-                        spacing: {
-                            "margin-md": "32px",
-                            "margin-lg": "64px",
-                            "margin-sm": "16px",
-                            gutter: "24px",
-                            "container-max-width": "800px",
-                            "stack-gap": "12px",
-                            "sidebar-width": "280px",
-                        },
-                        fontFamily: {
-                            "headline-lg": ["Newsreader", "serif"],
-                            "code-sm": ["monospace"],
-                            "label-sm": ["Manrope", "sans-serif"],
-                            "body-md": ["Manrope", "sans-serif"],
-                            "body-lg": ["Manrope", "sans-serif"],
-                            "headline-lg-mobile": ["Newsreader", "serif"],
-                            "display-lg": ["Newsreader", "serif"],
-                        },
-                        fontSize: {
-                            "headline-lg": [
-                                "32px",
-                                { lineHeight: "1.2", fontWeight: "500" },
-                            ],
-                            "code-sm": [
-                                "14px",
-                                { lineHeight: "1.5", fontWeight: "400" },
-                            ],
-                            "label-sm": [
-                                "13px",
-                                {
-                                    lineHeight: "1.2",
-                                    letterSpacing: "0.05em",
-                                    fontWeight: "600",
-                                },
-                            ],
-                            "body-md": [
-                                "16px",
-                                { lineHeight: "1.6", fontWeight: "400" },
-                            ],
-                            "body-lg": [
-                                "18px",
-                                { lineHeight: "1.6", fontWeight: "400" },
-                            ],
-                            "headline-lg-mobile": [
-                                "28px",
-                                { lineHeight: "1.2", fontWeight: "500" },
-                            ],
-                            "display-lg": [
-                                "48px",
-                                {
-                                    lineHeight: "1.1",
-                                    letterSpacing: "-0.02em",
-                                    fontWeight: "500",
-                                },
-                            ],
-                        },
-                    },
-                },
-            };
-        </script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50:'#eef2ff',100:'#e0e7ff',200:'#c7d2fe',300:'#a5b4fc',400:'#818cf8',500:'#6366f1',600:'#4f46e5',700:'#4338ca',800:'#3730a3',900:'#312e81' },
+            surface: { 50:'#f8fafc',100:'#f1f5f9',200:'#e2e8f0',300:'#cbd5e1',400:'#94a3b8',500:'#64748b',600:'#475569',700:'#334155',800:'#1e293b',900:'#0f172a',950:'#020617' }
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          animation: {
+            'slide-up': 'slideUp 0.4s cubic-bezier(0.16,1,0.3,1)',
+            'slide-in-right': 'slideInRight 0.35s cubic-bezier(0.16,1,0.3,1)',
+            'fade-in': 'fadeIn 0.3s ease-out',
+            'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
+            'bounce-in': 'bounceIn 0.5s cubic-bezier(0.34,1.56,0.64,1)',
+            'scale-in': 'scaleIn 0.2s ease-out',
+          },
+          keyframes: {
+            slideUp: { from: { opacity: '0', transform: 'translateY(20px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+            slideInRight: { from: { transform: 'translateX(100%)' }, to: { transform: 'translateX(0)' } },
+            fadeIn: { from: { opacity: '0' }, to: { opacity: '1' } },
+            pulseSoft: { '0%,100%': { opacity: '1' }, '50%': { opacity: '0.5' } },
+            bounceIn: { '0%': { opacity:'0', transform:'scale(0.3)' }, '50%': { transform:'scale(1.05)' }, '100%': { opacity:'1', transform:'scale(1)' } },
+            scaleIn: { from: { opacity:'0', transform:'scale(0.95)' }, to: { opacity:'1', transform:'scale(1)' } },
+          }
+        }
+      }
+    }
+  </script>
 
-        <style>
-            body {
-                background-color: #faf9f7;
-                color: #1a1c1b;
-            }
-            .glass-panel {
-                background: rgba(255, 255, 255, 0.85);
-                backdrop-filter: blur(16px);
-                -webkit-backdrop-filter: blur(16px);
-                border: 1px solid #e3e2e0;
-            }
-            /* Prose styles pour les réponses Markdown */
-            .prose h2 {
-                font-size: 1.4rem;
-                font-weight: 600;
-                margin: 1.2rem 0 0.6rem;
-                color: #1a1c1b;
-            }
-            .prose h3 {
-                font-size: 1.15rem;
-                font-weight: 600;
-                margin: 1rem 0 0.5rem;
-                color: #1a1c1b;
-            }
-            .prose h4 {
-                font-size: 1rem;
-                font-weight: 600;
-                margin: 0.8rem 0 0.4rem;
-                color: #1a1c1b;
-            }
-            .prose p {
-                margin-bottom: 0.8rem;
-            }
-            .prose ul {
-                list-style: disc;
-                padding-left: 1.5rem;
-                margin-bottom: 0.8rem;
-            }
-            .prose ol {
-                list-style: decimal;
-                padding-left: 1.5rem;
-                margin-bottom: 0.8rem;
-            }
-            .prose li {
-                margin-bottom: 0.3rem;
-            }
-            .prose strong {
-                font-weight: 700;
-            }
-            .prose em {
-                font-style: italic;
-            }
-            .prose code {
-                background: #efeeec;
-                padding: 0.15em 0.4em;
-                border-radius: 4px;
-                font-size: 0.88em;
-                font-family: monospace;
-            }
-            .prose pre {
-                background: #1a1c1b;
-                color: #f1f1ef;
-                padding: 1rem;
-                border-radius: 8px;
-                overflow-x: auto;
-                margin-bottom: 1rem;
-                font-size: 0.88em;
-            }
-            .prose pre code {
-                background: none;
-                color: inherit;
-                padding: 0;
-            }
-            .prose table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-bottom: 1rem;
-                font-size: 0.9rem;
-            }
-            .prose table th {
-                background: #efeeec;
-                font-weight: 600;
-                padding: 0.5rem 0.75rem;
-                text-align: left;
-                border-bottom: 2px solid #c4c7c7;
-                font-size: 0.82rem;
-                letter-spacing: 0.03em;
-            }
-            .prose table td {
-                padding: 0.5rem 0.75rem;
-                border-bottom: 1px solid #e3e2e0;
-            }
-            .prose table tr:last-child td {
-                border-bottom: none;
-            }
-            .prose table tr:hover td {
-                background: #f4f3f1;
-            }
-            .prose blockquote {
-                border-left: 3px solid #c4c7c7;
-                padding-left: 1rem;
-                color: #444748;
-                margin: 0.8rem 0;
-                font-style: italic;
-            }
-            .prose hr {
-                border: none;
-                border-top: 1px solid #e3e2e0;
-                margin: 1rem 0;
-            }
-            .prose a {
-                color: #506071;
-                text-decoration: underline;
-            }
-            /* ── Thinking block ── */
-            .thinking-block {
-                border: 1px solid #e3e2e0;
-                border-radius: 12px;
-                overflow: hidden;
-                font-family: Manrope, sans-serif;
-            }
-            .thinking-toggle {
-                width: 100%;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                padding: 10px 16px;
-                background: #f4f3f1;
-                border: none;
-                cursor: pointer;
-                text-align: left;
-                transition: background 0.15s;
-                font-size: 13px;
-                font-weight: 600;
-                letter-spacing: 0.04em;
-                color: #444748;
-            }
-            .thinking-toggle:hover {
-                background: #efeeec;
-            }
-            .thinking-steps {
-                padding: 10px 16px 14px;
-                display: flex;
-                flex-direction: column;
-                gap: 8px;
-                border-top: 1px solid #e3e2e0;
-            }
-            .thinking-block.collapsed .thinking-steps {
-                display: none;
-            }
-            .thinking-step {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-size: 13px;
-                color: #444748;
-            }
-            .thinking-step .step-icon {
-                font-size: 18px;
-                flex-shrink: 0;
-            }
-            .thinking-step.pending .step-icon {
-                color: #506071;
-            }
-            .thinking-step.done .step-icon {
-                color: #add461;
-            }
-            @keyframes spin {
-                from {
-                    transform: rotate(0deg);
-                }
-                to {
-                    transform: rotate(360deg);
-                }
-            }
-            .spin {
-                animation: spin 1.2s linear infinite;
-                display: inline-block;
-            }
-            .stream-cursor {
-                display: inline-block;
-                width: 2px;
-                height: 1.1em;
-                background: #1a1c1b;
-                margin-left: 2px;
-                vertical-align: text-bottom;
-                animation: blink 1s step-end infinite;
-            }
-            @keyframes blink {
-                50% {
-                    opacity: 0;
-                }
-            }
-            /* ── Artifact card ── */
-            .artifact-card {
-                border: 1px solid #e3e2e0;
-                border-radius: 12px;
-                overflow: hidden;
-                margin: 16px 0;
-            }
-            .artifact-card-header {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 14px 18px;
-                background: #f4f3f1;
-                border-bottom: 1px solid #e3e2e0;
-            }
-            .artifact-open-btn {
-                padding: 6px 16px;
-                border-radius: 8px;
-                background: #000;
-                color: #fff;
-                font-size: 13px;
-                font-weight: 600;
-                font-family: Manrope, sans-serif;
-                border: none;
-                cursor: pointer;
-                transition: opacity 0.15s;
-            }
-            .artifact-open-btn:hover {
-                opacity: 0.75;
-            }
-            /* ── Artifact panel (slide-over) ── */
-            #artifact-panel {
-                position: fixed;
-                inset: 0;
-                z-index: 100;
-                display: flex;
-                pointer-events: none;
-                opacity: 0;
-                transition: opacity 0.2s;
-            }
-            #artifact-panel.open {
-                pointer-events: auto;
-                opacity: 1;
-            }
-            #artifact-backdrop {
-                flex: 1;
-                background: rgba(0, 0, 0, 0.25);
-                cursor: pointer;
-            }
-            #artifact-drawer {
-                width: min(760px, 100vw);
-                background: #faf9f7;
-                height: 100%;
-                display: flex;
-                flex-direction: column;
-                box-shadow: -4px 0 32px rgba(0, 0, 0, 0.12);
-                transform: translateX(100%);
-                transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            }
-            #artifact-panel.open #artifact-drawer {
-                transform: translateX(0);
-            }
-            #artifact-drawer-header {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                padding: 16px 20px;
-                border-bottom: 1px solid #e3e2e0;
-                flex-shrink: 0;
-            }
-            #artifact-drawer-title {
-                flex: 1;
-                font-size: 15px;
-                font-weight: 600;
-                font-family: Manrope, sans-serif;
-                color: #1a1c1b;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-            .artifact-action-btn {
-                padding: 6px 14px;
-                border-radius: 8px;
-                background: #efeeec;
-                color: #1a1c1b;
-                font-size: 12px;
-                font-weight: 600;
-                font-family: Manrope, sans-serif;
-                border: none;
-                cursor: pointer;
-                transition: background 0.15s;
-                display: flex;
-                align-items: center;
-                gap: 4px;
-            }
-            .artifact-action-btn:hover {
-                background: #e3e2e0;
-            }
-            #artifact-body {
-                flex: 1;
-                overflow: hidden;
-            }
-            #artifact-body iframe {
-                width: 100%;
-                height: 100%;
-                border: none;
-            }
-            #artifact-body .artifact-md-view {
-                padding: 24px 28px;
-                overflow-y: auto;
-                height: 100%;
-                box-sizing: border-box;
-            }
-            #artifact-body .artifact-csv-view {
-                overflow: auto;
-                height: 100%;
-                padding: 16px;
-                box-sizing: border-box;
-            }
-            #artifact-body .artifact-csv-view table {
-                width: 100%;
-                border-collapse: collapse;
-                font-size: 13px;
-                font-family: monospace;
-            }
-            #artifact-body .artifact-csv-view th {
-                background: #efeeec;
-                padding: 6px 10px;
-                text-align: left;
-                font-family: Manrope, sans-serif;
-                font-size: 12px;
-                font-weight: 700;
-                border-bottom: 2px solid #c4c7c7;
-                position: sticky;
-                top: 0;
-            }
-            #artifact-body .artifact-csv-view td {
-                padding: 5px 10px;
-                border-bottom: 1px solid #e3e2e0;
-            }
-            /* ── File chip ── */
-            .file-chip {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 4px 10px;
-                background: #efeeec;
-                border: 1px solid #c4c7c7;
-                border-radius: 20px;
-                font-size: 12px;
-                font-family: Manrope, sans-serif;
-                color: #444748;
-            }
-            .file-chip-remove {
-                cursor: pointer;
-                color: #747878;
-                font-size: 14px;
-                line-height: 1;
-                background: none;
-                border: none;
-                padding: 0;
-            }
-            .file-chip-remove:hover {
-                color: #ef4444;
-            }
-            #file-chips-area {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 6px;
-                padding: 0 10px 6px;
-            }
-            /* Animation dots */
-            @keyframes bounce-dot {
-                0%,
-                80%,
-                100% {
-                    transform: translateY(0);
-                }
-                40% {
-                    transform: translateY(-6px);
-                }
-            }
-            .dot-1 {
-                animation: bounce-dot 1.2s infinite 0ms;
-            }
-            .dot-2 {
-                animation: bounce-dot 1.2s infinite 150ms;
-            }
-            .dot-3 {
-                animation: bounce-dot 1.2s infinite 300ms;
-            }
-        </style>
-    </head>
+  <style>
+    * { scrollbar-width: thin; scrollbar-color: #475569 transparent; }
+    body { font-family: 'Inter', system-ui, sans-serif; transition: background-color 0.3s, color 0.3s; }
 
-    <body class="flex h-screen overflow-hidden bg-background">
-        <!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
-        <aside
-            class="w-sidebar-width h-screen border-r border-outline-variant bg-surface hidden md:flex flex-col py-6 px-4 z-40 shrink-0"
-        >
-            <!-- Header -->
-            <div class="mb-margin-md px-2">
-                <h1
-                    class="font-headline-lg text-headline-lg font-medium text-primary"
-                >
-                    Numera
-                </h1>
-                <p
-                    class="font-label-sm text-label-sm text-on-surface-variant mt-1"
-                >
-                    IA Comptable
-                </p>
-            </div>
+    /* ── Dark mode (default) ── */
+    .dark .glass { background: rgba(15,23,42,0.8); backdrop-filter: blur(20px) saturate(1.5); border: 1px solid rgba(99,102,241,0.15); }
+    .dark #artifact-drawer { background:#0f172a; }
 
-            <!-- Navigation -->
-            <nav class="flex-1 flex flex-col gap-1">
-                <button
-                    onclick="clearChat()"
-                    class="flex items-center gap-3 px-3 py-3 bg-secondary-container text-on-secondary-container rounded-lg font-bold transition-all duration-150 hover:opacity-90 w-full text-left"
-                >
-                    <span
-                        class="material-symbols-outlined"
-                        style="font-variation-settings: &quot;FILL&quot; 1"
-                        >add</span
-                    >
-                    <span class="font-body-md text-body-md">Nouveau chat</span>
-                </button>
-                <button
-                    onclick="sendQuick('Montre le tableau de bord complet')"
-                    class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md w-full text-left"
-                >
-                    <span class="material-symbols-outlined">dashboard</span>
-                    <span>Tableau de bord</span>
-                </button>
-                <button
-                    onclick="sendQuick('Génère un rapport financier complet')"
-                    class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md w-full text-left"
-                >
-                    <span class="material-symbols-outlined">description</span>
-                    <span>Rapports</span>
-                </button>
-                <button
-                    onclick="sendQuick('Montre-moi le grand livre des comptes')"
-                    class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md w-full text-left"
-                >
-                    <span class="material-symbols-outlined">menu_book</span>
-                    <span>Grand livre</span>
-                </button>
-                <button
-                    onclick="
-                        sendQuick(
-                            'Quels sont les paramètres et informations de l\'entreprise ?',
-                        )
-                    "
-                    class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md w-full text-left"
-                >
-                    <span class="material-symbols-outlined">settings</span>
-                    <span>Paramètres</span>
-                </button>
-            </nav>
+    /* ── Light mode ── */
+    :not(.dark) .glass { background: rgba(255,255,255,0.9); backdrop-filter: blur(20px) saturate(1.2); border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
+    :not(.dark) #artifact-drawer { background:#ffffff; }
+    :not(.dark) * { scrollbar-color: #cbd5e1 transparent; }
 
-            <!-- Context box (données dynamiques) -->
-            <div
-                class="mt-auto mb-6 p-4 rounded-xl border border-surface-variant bg-surface-container-low"
-            >
-                <p
-                    class="font-label-sm text-label-sm text-on-surface-variant mb-1"
-                >
-                    Dossier Actif
-                </p>
-                <p
-                    id="company-name"
-                    class="font-body-md text-body-md font-medium text-on-surface"
-                >
-                    —
-                </p>
-                <div class="flex gap-4 mt-3">
-                    <div>
-                        <p
-                            class="font-label-sm text-label-sm text-on-surface-variant"
-                        >
-                            CA
-                        </p>
-                        <p
-                            id="kpi-ca"
-                            class="font-body-md text-body-md font-semibold"
-                        >
-                            —
-                        </p>
-                    </div>
-                    <div>
-                        <p
-                            class="font-label-sm text-label-sm text-on-surface-variant"
-                        >
-                            RÉSULTAT
-                        </p>
-                        <p
-                            id="kpi-result"
-                            class="font-body-md text-body-md font-semibold text-tertiary-fixed-dim"
-                        >
-                            —
-                        </p>
-                    </div>
-                </div>
-            </div>
+    .transition-smooth { transition: all 0.3s cubic-bezier(0.16,1,0.3,1); }
 
-            <!-- Footer -->
-            <div
-                class="flex flex-col gap-1 border-t border-surface-variant pt-4"
-            >
-                <button
-                    class="w-full py-2 bg-primary text-on-primary rounded-lg font-label-sm text-label-sm mb-2 hover:opacity-90 transition-opacity"
-                >
-                    Mettre à niveau
-                </button>
-                <a
-                    href="#"
-                    class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md"
-                >
-                    <span class="material-symbols-outlined">help</span>
-                    <span>Aide</span>
-                </a>
-                <a
-                    href="#"
-                    class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-all font-body-md text-body-md"
-                >
-                    <span class="material-symbols-outlined"
-                        >account_circle</span
-                    >
-                    <span>Profil</span>
-                </a>
-            </div>
-        </aside>
+    /* ── Prose — dark ── */
+    .dark .prose h2 { font-size: 1.3rem; font-weight: 700; margin: 1.2rem 0 0.5rem; color: #f1f5f9; }
+    .dark .prose h3 { font-size: 1.1rem; font-weight: 600; margin: 1rem 0 0.4rem; color: #e2e8f0; }
+    .dark .prose strong { font-weight: 700; color: #f1f5f9; }
+    .dark .prose code { background: #1e293b; padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.85em; color: #a5b4fc; }
+    .dark .prose pre { background: #020617; padding: 1rem; border-radius: 12px; overflow-x: auto; margin-bottom: 1rem; border: 1px solid #1e293b; }
+    .dark .prose pre code { background: none; color: #e2e8f0; padding: 0; }
+    .dark .prose th { background: #1e293b; color: #a5b4fc; }
+    .dark .prose td { border-bottom: 1px solid #1e293b; }
+    .dark .prose tr:hover td { background: rgba(99,102,241,0.05); }
+    .dark .prose blockquote { border-left: 3px solid #6366f1; color: #94a3b8; }
+    .dark .prose a { color: #818cf8; }
 
-        <!-- ═══════════════════════════ MAIN ═══════════════════════════ -->
-        <main class="flex-1 flex flex-col relative h-full overflow-hidden">
-            <!-- Mobile header -->
-            <header
-                class="md:hidden flex items-center justify-between p-4 border-b border-surface-variant bg-background"
-            >
-                <h1
-                    class="font-headline-lg-mobile text-headline-lg-mobile font-medium text-primary"
-                >
-                    Numera
-                </h1>
-                <button class="text-on-surface-variant">
-                    <span class="material-symbols-outlined">menu</span>
-                </button>
-            </header>
+    /* ── Prose — light ── */
+    :not(.dark) .prose h2 { font-size: 1.3rem; font-weight: 700; margin: 1.2rem 0 0.5rem; color: #1e293b; }
+    :not(.dark) .prose h3 { font-size: 1.1rem; font-weight: 600; margin: 1rem 0 0.4rem; color: #334155; }
+    :not(.dark) .prose strong { font-weight: 700; color: #1e293b; }
+    :not(.dark) .prose code { background: #f1f5f9; padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.85em; color: #4f46e5; }
+    :not(.dark) .prose pre { background: #1e293b; padding: 1rem; border-radius: 12px; overflow-x: auto; margin-bottom: 1rem; border: 1px solid #e2e8f0; }
+    :not(.dark) .prose pre code { background: none; color: #e2e8f0; padding: 0; }
+    :not(.dark) .prose th { background: #f1f5f9; color: #4f46e5; }
+    :not(.dark) .prose td { border-bottom: 1px solid #e2e8f0; }
+    :not(.dark) .prose tr:hover td { background: #f8fafc; }
+    :not(.dark) .prose blockquote { border-left: 3px solid #6366f1; color: #64748b; }
+    :not(.dark) .prose a { color: #4f46e5; }
 
-            <!-- Zone scrollable -->
-            <div
-                id="content"
-                class="flex-1 overflow-y-auto flex flex-col items-center pb-[200px] pt-margin-lg"
-            >
-                <!-- ───── Welcome state ───── -->
-                <div
-                    id="welcome-state"
-                    class="max-w-[800px] w-full px-4 md:px-margin-md"
-                >
-                    <div class="text-center mt-12 mb-margin-lg">
-                        <div
-                            class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-secondary-container text-on-secondary-container mb-6"
-                        >
-                            <span
-                                class="material-symbols-outlined text-3xl"
-                                style="
-                                    font-variation-settings: &quot;FILL&quot; 1;
-                                "
-                                >insights</span
-                            >
-                        </div>
-                        <h2
-                            id="welcome-title"
-                            class="font-display-lg text-display-lg text-primary mb-4"
-                        >
-                            Bonjour *que puis-je analyser ?
-                        </h2>
-                        <p
-                            class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto"
-                        >
-                            Explorez les données financières de l'exercice en
-                            cours ou posez-moi une question spécifique sur le
-                            bilan, le résultat ou la trésorerie.
-                        </p>
-                    </div>
+    /* ── Prose shared ── */
+    .prose p { margin-bottom: 0.7rem; line-height: 1.7; }
+    .prose ul, .prose ol { padding-left: 1.5rem; margin-bottom: 0.7rem; }
+    .prose ul { list-style: disc; }
+    .prose ol { list-style: decimal; }
+    .prose li { margin-bottom: 0.25rem; }
+    .prose table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 0.88rem; border-radius: 8px; overflow: hidden; }
+    .prose th { font-weight: 600; padding: 0.6rem 0.8rem; text-align: left; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .prose td { padding: 0.6rem 0.8rem; }
+    .prose a { text-decoration: underline; text-underline-offset: 3px; }
 
-                    <!-- Quick pills -->
-                    <div
-                        class="flex flex-wrap justify-center gap-3 w-full mb-12"
-                    >
-                        <button
-                            onclick="
-                                sendQuick(
-                                    'Montre-moi le bilan complet avec graphiques',
-                                )
-                            "
-                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
-                        >
-                            <span
-                                class="material-symbols-outlined text-lg text-on-surface-variant"
-                                >account_balance</span
-                            >
-                            Bilan complet
-                        </button>
-                        <button
-                            onclick="
-                                sendQuick('Analyse le compte de résultat 2025')
-                            "
-                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
-                        >
-                            <span
-                                class="material-symbols-outlined text-lg text-on-surface-variant"
-                                >trending_up</span
-                            >
-                            Compte de résultat
-                        </button>
-                        <button
-                            onclick="
-                                sendQuick(
-                                    'Analyse la trésorerie mensuelle avec graphiques',
-                                )
-                            "
-                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
-                        >
-                            <span
-                                class="material-symbols-outlined text-lg text-on-surface-variant"
-                                >payments</span
-                            >
-                            Trésorerie
-                        </button>
-                        <button
-                            onclick="
-                                sendQuick('Présente les ratios financiers clés')
-                            "
-                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
-                        >
-                            <span
-                                class="material-symbols-outlined text-lg text-on-surface-variant"
-                                >pie_chart</span
-                            >
-                            Ratios financiers
-                        </button>
-                        <button
-                            onclick="
-                                sendQuick('Montre le tableau de bord complet')
-                            "
-                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
-                        >
-                            <span
-                                class="material-symbols-outlined text-lg text-on-surface-variant"
-                                >dashboard</span
-                            >
-                            Tableau de bord
-                        </button>
-                        <button
-                            onclick="
-                                sendQuick(
-                                    'Analyse les clients principaux et encours',
-                                )
-                            "
-                            class="px-5 py-2.5 rounded-full border border-surface-variant bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low hover:border-outline transition-all flex items-center gap-2 shadow-sm"
-                        >
-                            <span
-                                class="material-symbols-outlined text-lg text-on-surface-variant"
-                                >people</span
-                            >
-                            Clients
-                        </button>
-                    </div>
-                </div>
+    /* ── Thinking block ── */
+    .dark .thinking-block { border: 1px solid #1e293b; }
+    .dark .thinking-toggle { background:#1e293b; color:#94a3b8; }
+    .dark .thinking-toggle:hover { background:#334155; }
+    .dark .thinking-step { color:#94a3b8; }
+    :not(.dark) .thinking-block { border: 1px solid #e2e8f0; }
+    :not(.dark) .thinking-toggle { background:#f8fafc; color:#64748b; }
+    :not(.dark) .thinking-toggle:hover { background:#f1f5f9; }
+    :not(.dark) .thinking-step { color:#64748b; }
+    .thinking-block { border-radius: 12px; overflow: hidden; transition: all 0.3s ease; }
+    .thinking-toggle { width:100%; display:flex; align-items:center; gap:10px; padding:12px 16px; border:none; cursor:pointer; font-size:13px; font-weight:600; transition: background 0.2s; }
+    .thinking-steps { padding:10px 16px 14px; display:flex; flex-direction:column; gap:8px; }
+    .thinking-block.collapsed .thinking-steps { display:none; }
+    .thinking-step { display:flex; align-items:center; gap:10px; font-size:13px; animation: fadeIn 0.3s ease; }
+    .thinking-step.done .step-icon { color:#10b981; }
 
-                <!-- ───── Chat area ───── -->
-                <div
-                    id="chat-area"
-                    class="hidden max-w-[800px] w-full px-4 md:px-margin-md flex-col gap-8 py-8"
-                ></div>
-            </div>
-            <!-- /content -->
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; display: inline-block; }
 
-            <!-- ───── Floating input ───── -->
-            <div
-                class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-background via-background/95 to-transparent pt-16 pb-8 px-4 md:px-margin-md flex justify-center pointer-events-none"
-            >
-                <div class="max-w-[800px] w-full pointer-events-auto">
-                    <div
-                        class="glass-panel rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.08)] p-3 flex flex-col"
-                    >
-                        <!-- Textarea -->
-                        <textarea
-                            id="chat-input"
-                            rows="1"
-                            placeholder="Posez votre question sur les comptes..."
-                            class="w-full bg-transparent border-none resize-none focus:ring-0 font-body-md text-body-md text-on-surface placeholder:text-outline p-2 min-h-[52px] outline-none"
-                        ></textarea>
-                        <!-- Controls -->
-                        <div
-                            class="flex items-center justify-between mt-2 pt-2 border-t border-surface-variant/50"
-                        >
-                            <div class="flex items-center gap-2">
-                                <button
-                                    class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-full transition-colors"
-                                    title="Joindre un document"
-                                    onclick="
-                                        document
-                                            .getElementById('file-input')
-                                            .click()
-                                    "
-                                >
-                                    <span class="material-symbols-outlined"
-                                        >attach_file</span
-                                    >
-                                </button>
-                                <button
-                                    class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-label-sm text-label-sm"
-                                >
-                                    Numera Pro
-                                    <span
-                                        class="material-symbols-outlined text-sm"
-                                        >keyboard_arrow_down</span
-                                    >
-                                </button>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button
-                                    class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-full transition-colors"
-                                    title="Saisie vocale"
-                                >
-                                    <span class="material-symbols-outlined"
-                                        >mic</span
-                                    >
-                                </button>
-                                <button
-                                    id="send-btn"
-                                    onclick="sendMessage()"
-                                    class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-inverse-surface transition-colors shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
-                                >
-                                    <span class="material-symbols-outlined"
-                                        >arrow_upward</span
-                                    >
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <p
-                        class="text-center mt-3 text-[11px] text-outline font-code-sm"
-                    >
-                        Numera peut commettre des erreurs. Vérifiez les données
-                        comptables sensibles.
-                    </p>
-                </div>
-            </div>
-        </main>
-        <!-- /main -->
+    /* Cursor */
+    .dark .stream-cursor { background:#6366f1; }
+    :not(.dark) .stream-cursor { background:#4f46e5; }
+    .stream-cursor { display:inline-block; width:2px; height:1.1em; margin-left:2px; vertical-align:text-bottom; animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity:0; } }
 
-        <!-- ═══════════════════════════ ARTIFACT PANEL ═══════════════════════════ -->
-        <div id="artifact-panel">
-            <div id="artifact-backdrop" onclick="closeArtifact()"></div>
-            <div id="artifact-drawer">
-                <div id="artifact-drawer-header">
-                    <span
-                        class="material-symbols-outlined text-on-surface-variant"
-                        style="font-size: 20px"
-                        >article</span
-                    >
-                    <span id="artifact-drawer-title">Artefact</span>
-                    <button
-                        class="artifact-action-btn"
-                        id="artifact-download-btn"
-                        onclick="downloadArtifact()"
-                    >
-                        <span
-                            class="material-symbols-outlined"
-                            style="font-size: 16px"
-                            >download</span
-                        >
-                        Télécharger
-                    </button>
-                    <button
-                        class="artifact-action-btn"
-                        onclick="closeArtifact()"
-                    >
-                        <span
-                            class="material-symbols-outlined"
-                            style="font-size: 16px"
-                            >close</span
-                        >
-                    </button>
-                </div>
-                <div id="artifact-body"></div>
-            </div>
+    /* Artifact panel */
+    #artifact-panel { position:fixed; inset:0; z-index:200; display:flex; pointer-events:none; opacity:0; transition: opacity 0.25s; }
+    #artifact-panel.open { pointer-events:auto; opacity:1; }
+    #artifact-backdrop { flex:1; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); cursor:pointer; }
+    #artifact-drawer { width:min(800px,100vw); height:100%; display:flex; flex-direction:column; box-shadow:-8px 0 40px rgba(0,0,0,0.3); transform:translateX(100%); transition: transform 0.35s cubic-bezier(0.16,1,0.3,1); }
+    #artifact-panel.open #artifact-drawer { transform:translateX(0); }
+
+    /* Quick action hover */
+    .quick-action { position:relative; overflow:hidden; }
+    .quick-action::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg, rgba(99,102,241,0.08), transparent); opacity:0; transition:opacity 0.3s; }
+    .quick-action:hover::before { opacity:1; }
+
+    /* Sidebar mobile */
+    #sidebar { transition: transform 0.35s cubic-bezier(0.16,1,0.3,1); }
+    #sidebar.mobile-open { transform: translateX(0) !important; }
+    #sidebar-backdrop { transition: opacity 0.3s; }
+
+    /* Insight cards */
+    .insight-card { border-radius: 12px; padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px; animation: scaleIn 0.3s ease; }
+
+    /* Mobile bottom safe area */
+    @supports (padding-bottom: env(safe-area-inset-bottom)) {
+      .safe-bottom { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+
+<body class="dark bg-surface-900 dark:bg-surface-900 bg-white text-surface-800 dark:text-surface-200 flex h-[100dvh] overflow-hidden">
+  <!-- ═══ SIDEBAR ═══ -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden" onclick="closeSidebar()"></div>
+  <aside id="sidebar" class="fixed md:relative z-50 w-[280px] h-full bg-surface-50 dark:bg-surface-950 border-r border-surface-200 dark:border-surface-800 flex flex-col -translate-x-full md:translate-x-0 transition-smooth">
+    <!-- Logo -->
+    <div class="p-5 pb-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-lg shadow-brand-500/20">
+          <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings:'FILL' 1">insights</span>
         </div>
-        <!-- Zone de chips fichiers (attachments) -->
-        <div id="file-chips-area" style="display: none"></div>
-        <!-- Input file caché -->
-        <input
-            type="file"
-            id="file-input"
-            style="display: none"
-            accept=".csv,.xlsx,.xls,.docx,.doc,.pdf,.txt,.png,.jpg,.jpeg,.webp"
-            multiple
-        />
+        <div>
+          <h1 class="text-lg font-bold text-surface-900 dark:text-white tracking-tight">Numera</h1>
+          <p class="text-[11px] text-surface-500 font-medium">IA Comptable • Afrique</p>
+        </div>
+      </div>
+    </div>
 
-        <!-- ═══════════════════════════ JAVASCRIPT ═══════════════════════════ -->
-        <script>
-            /* ── Refs ── */
-            const input = document.getElementById("chat-input");
-            const sendBtn = document.getElementById("send-btn");
-            const chatArea = document.getElementById("chat-area");
-            const content = document.getElementById("content");
+    <!-- Nav -->
+    <nav class="flex-1 px-3 py-2 flex flex-col gap-1 overflow-y-auto">
+      <button onclick="clearChat()" class="flex items-center gap-3 px-4 py-3 bg-brand-500/10 text-brand-600 dark:text-brand-300 border border-brand-500/20 rounded-xl font-semibold text-sm hover:bg-brand-500/20 transition-smooth w-full text-left">
+        <span class="material-symbols-outlined text-xl">add_circle</span>
+        <span>Nouveau chat</span>
+      </button>
 
-            let isProcessing = false;
-            const conversationHistory = [];
-            const chartInstances = {};
+      <div class="mt-4 mb-2 px-3">
+        <p class="text-[11px] font-semibold text-surface-500 uppercase tracking-wider">Raccourcis</p>
+      </div>
 
-            const TOOL_LABELS = {
-                get_company_info: "Infos entreprise",
-                get_bilan: "Bilan comptable",
-                get_compte_resultat: "Compte de résultat",
-                get_tresorerie: "Trésorerie",
-                get_ratios: "Ratios financiers",
-                get_clients: "Clients principaux",
-                get_charges_personnel: "Charges de personnel",
-                get_immobilisations: "Immobilisations",
-                get_budget_vs_reel: "Budget vs réel",
-                get_tva: "Situation TVA",
-                get_grand_livre: "Grand livre",
-                get_journal_entries: "Écritures journal",
-            };
-            let streamRawText = ""; // buffer du texte en cours de streaming
+      <button onclick="sendQuick('Montre le tableau de bord complet')" class="flex items-center gap-3 px-4 py-2.5 text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white hover:bg-surface-200/60 dark:hover:bg-surface-800/60 rounded-xl transition-smooth text-sm w-full text-left">
+        <span class="material-symbols-outlined text-lg">dashboard</span>
+        <span>Tableau de bord</span>
+      </button>
+      <button onclick="sendQuick('Combien j ai gagné ce mois ?')" class="flex items-center gap-3 px-4 py-2.5 text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white hover:bg-surface-200/60 dark:hover:bg-surface-800/60 rounded-xl transition-smooth text-sm w-full text-left">
+        <span class="material-symbols-outlined text-lg">payments</span>
+        <span>Mes revenus</span>
+      </button>
+      <button onclick="sendQuick('Est-ce que je peux payer mes employés ce mois ?')" class="flex items-center gap-3 px-4 py-2.5 text-surface-400 hover:text-white hover:bg-surface-800/60 rounded-xl transition-smooth text-sm w-full text-left">
+        <span class="material-symbols-outlined text-lg">group</span>
+        <span>Paie employés</span>
+      </button>
+      <button onclick="sendQuick('Montre mes transactions Mobile Money')" class="flex items-center gap-3 px-4 py-2.5 text-surface-400 hover:text-white hover:bg-surface-800/60 rounded-xl transition-smooth text-sm w-full text-left">
+        <span class="material-symbols-outlined text-lg">smartphone</span>
+        <span>Mobile Money</span>
+      </button>
+      <button onclick="sendQuick('Quelles sont mes prochaines échéances fiscales ?')" class="flex items-center gap-3 px-4 py-2.5 text-surface-400 hover:text-white hover:bg-surface-800/60 rounded-xl transition-smooth text-sm w-full text-left">
+        <span class="material-symbols-outlined text-lg">event</span>
+        <span>Échéances fiscales</span>
+      </button>
+      <button onclick="sendQuick('Quelle est la santé financière de mon entreprise ?')" class="flex items-center gap-3 px-4 py-2.5 text-surface-400 hover:text-white hover:bg-surface-800/60 rounded-xl transition-smooth text-sm w-full text-left">
+        <span class="material-symbols-outlined text-lg">health_metrics</span>
+        <span>Santé financière</span>
+      </button>
+      <button onclick="sendQuick('Génère un rapport HTML complet')" class="flex items-center gap-3 px-4 py-2.5 text-surface-400 hover:text-white hover:bg-surface-800/60 rounded-xl transition-smooth text-sm w-full text-left">
+        <span class="material-symbols-outlined text-lg">description</span>
+        <span>Rapport complet</span>
+      </button>
+    </nav>
 
-            // ── Artifact registry ──
-            const artifactRegistry = {};
-            let currentArtifact = null;
-            const pendingFiles = []; // fichiers attachés en attente d'envoi
+    <!-- Theme toggle -->
+    <div class="px-3 mb-2">
+      <button onclick="toggleTheme()" id="theme-toggle-btn" class="flex items-center gap-3 px-4 py-2.5 text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white hover:bg-surface-200/60 dark:hover:bg-surface-800/60 rounded-xl transition-smooth text-sm w-full text-left">
+        <span class="material-symbols-outlined text-lg" id="theme-icon">light_mode</span>
+        <span id="theme-label">Mode clair</span>
+      </button>
+    </div>
 
-            /* ══════════════════════════════════════════
-         loadCompanyData — remplit le sidebar et le titre
-      ══════════════════════════════════════════ */
-            async function loadCompanyData() {
-                const res = await fetch("/v1/data");
-                const data = await res.json();
+    <!-- Company card -->
+    <div class="p-4 mx-3 mb-3 rounded-xl bg-surface-100 dark:bg-surface-800/50 border border-surface-200 dark:border-surface-700/50">
+      <p class="text-[11px] font-semibold text-surface-500 uppercase tracking-wider mb-1">Dossier actif</p>
+      <p id="company-name" class="text-sm font-semibold text-white truncate">—</p>
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <div>
+          <p class="text-[10px] text-surface-500 uppercase">CA</p>
+          <p id="kpi-ca" class="text-sm font-bold text-brand-400">—</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-surface-500 uppercase">Résultat</p>
+          <p id="kpi-result" class="text-sm font-bold text-emerald-400">—</p>
+        </div>
+      </div>
+    </div>
+  </aside>
 
-                document.getElementById("company-name").textContent =
-                    data.entreprise;
+  <!-- ═══ MAIN ═══ -->
+  <main class="flex-1 flex flex-col relative h-full overflow-hidden bg-white dark:bg-surface-900">
+    <!-- Top bar (mobile) -->
+    <header class="md:hidden flex items-center justify-between px-4 py-3 border-b border-surface-200 dark:border-surface-800 bg-white/95 dark:bg-surface-900/95 backdrop-blur-lg z-30">
+      <button onclick="openSidebar()" class="p-2 -ml-2 text-surface-400 hover:text-white rounded-lg transition-smooth">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+          <span class="material-symbols-outlined text-white text-base" style="font-variation-settings:'FILL' 1">insights</span>
+        </div>
+        <span class="font-bold text-white">Numera</span>
+      </div>
+      <div class="w-10"></div>
+    </header>
 
-                const ca = data.compte_resultat.total_produits;
-                const res_net = data.compte_resultat.resultat_net;
-                document.getElementById("kpi-ca").textContent = formatK(ca);
-                document.getElementById("kpi-result").textContent =
-                    formatK(res_net);
+    <!-- Scrollable content -->
+    <div id="content" class="flex-1 overflow-y-auto flex flex-col items-center pb-[180px] pt-8 md:pt-12">
+      <!-- Welcome -->
+      <div id="welcome-state" class="max-w-[720px] w-full px-4 md:px-8 animate-fade-in">
+        <div class="text-center mt-8 mb-12">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 mb-6 shadow-xl shadow-brand-500/25 animate-bounce-in">
+            <span class="material-symbols-outlined text-white text-3xl" style="font-variation-settings:'FILL' 1">insights</span>
+          </div>
+          <h2 id="welcome-title" class="text-2xl md:text-3xl font-bold text-white mb-3">Bonjour, que puis-je analyser ?</h2>
+          <p class="text-surface-400 text-base max-w-xl mx-auto leading-relaxed">Posez vos questions sur les finances, la trésorerie, les impôts, ou le Mobile Money. Je comprends le langage simple.</p>
+        </div>
 
-                document.getElementById("welcome-title").textContent =
-                    `Bonjour — que puis-je analyser pour ${data.entreprise} ?`;
-            }
-
-            function formatK(n, currency = "FCFA") {
-                if (currency === "FCFA") {
-                    // Convertir EUR → FCFA (taux fixe BCEAO)
-                    const fcfa = Math.round(n * 655.957);
-                    if (fcfa >= 1_000_000_000)
-                        return (
-                            (fcfa / 1_000_000_000)
-                                .toFixed(1)
-                                .replace(".", ",") + " Mrd FCFA"
-                        );
-                    if (fcfa >= 1_000_000)
-                        return (
-                            (fcfa / 1_000_000).toFixed(1).replace(".", ",") +
-                            " M FCFA"
-                        );
-                    if (fcfa >= 1_000)
-                        return Math.round(fcfa / 1_000) + " k FCFA";
-                    return fcfa.toLocaleString("fr-FR") + " FCFA";
-                }
-                if (n >= 1e6) return (n / 1e6).toFixed(1) + "M€";
-                if (n >= 1e3) return Math.round(n / 1e3) + "k€";
-                return n.toLocaleString("fr-FR") + "€";
-            }
-
-            /* ══════════════════════════════════════════
-         parseSpecials — extrait <chart> et <insight>
-      ══════════════════════════════════════════ */
-            function parseSpecials(text) {
-                let idCounter = 0;
-                const specs = {};
-
-                // Charts
-                text = text.replace(
-                    /<chart\s+type="([^"]+)"\s+title="([^"]*)">\s*([\s\S]*?)<\/chart>/g,
-                    (m, type, title, json) => {
-                        const id = `chart_${Date.now()}_${idCounter++}`;
-                        try {
-                            specs[id] = {
-                                kind: "chart",
-                                chartType: type,
-                                title,
-                                config: JSON.parse(json.trim()),
-                            };
-                        } catch (e) {
-                            specs[id] = { kind: "chart-error" };
-                        }
-                        return `NUMERA_PLACEHOLDER_${id}_END`;
-                    },
-                );
-
-                // Insights
-                text = text.replace(
-                    /<insight\s+type="([^"]+)">\s*([\s\S]*?)<\/insight>/g,
-                    (m, type, content) => {
-                        const id = `insight_${Date.now()}_${idCounter++}`;
-                        specs[id] = {
-                            kind: "insight",
-                            insightType: type,
-                            content: content.trim(),
-                        };
-                        return `NUMERA_PLACEHOLDER_${id}_END`;
-                    },
-                );
-
-                // Artifacts
-                text = text.replace(
-                    /<artifact\s+type="([^"]+)"\s+title="([^"]*)">[\s\S]*?<\/artifact>/g,
-                    (m, type, title) => {
-                        const id = `artifact_${Date.now()}_${idCounter++}`;
-                        // extraire le contenu entre les balises
-                        const content = m
-                            .replace(/^<artifact[^>]*>/, "")
-                            .replace(/<\/artifact>$/, "")
-                            .trim();
-                        specs[id] = {
-                            kind: "artifact",
-                            artifactType: type,
-                            title,
-                            content,
-                        };
-                        return `NUMERA_PLACEHOLDER_${id}_END`;
-                    },
-                );
-
-                return { text, specs };
-            }
-
-            /* ══════════════════════════════════════════
-         buildPlaceholderHTML
-      ══════════════════════════════════════════ */
-            function buildPlaceholderHTML(id, spec) {
-                if (spec.kind === "chart") {
-                    const encoded = encodeURIComponent(
-                        JSON.stringify(spec.config),
-                    );
-                    return `
-            <div class="my-4 p-5 rounded-xl border border-surface-variant bg-surface-container-lowest">
-              <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-4">${escapeHtml(spec.title)}</p>
-              <div style="position:relative;height:260px;">
-                <canvas
-                  data-chart-id="${id}"
-                  data-chart-type="${escapeHtml(spec.chartType)}"
-                  data-chart-config="${encoded}"
-                ></canvas>
-              </div>
-            </div>`;
-                }
-
-                if (spec.kind === "chart-error") {
-                    return `<div class="my-4 p-4 rounded-xl bg-error-container text-on-error-container text-sm">Erreur lors du rendu du graphique.</div>`;
-                }
-
-                if (spec.kind === "insight") {
-                    const map = {
-                        success: {
-                            icon: "check_circle",
-                            color: "text-tertiary-fixed-dim",
-                        },
-                        warning: { icon: "warning", color: "text-yellow-600" },
-                        danger: { icon: "error", color: "text-error" },
-                        info: { icon: "info", color: "text-secondary" },
-                    };
-                    const { icon, color } = map[spec.insightType] || map.info;
-                    const inlineHtml = marked.parseInline(spec.content);
-                    return `
-            <div class="flex items-start gap-3 my-3 p-4 rounded-xl bg-surface-container border border-surface-variant">
-              <span class="material-symbols-outlined ${color} shrink-0 mt-0.5" style="font-variation-settings:'FILL' 1">${icon}</span>
-              <div class="font-body-md text-on-surface">${inlineHtml}</div>
-            </div>`;
-                }
-
-                if (spec.kind === "artifact") {
-                    // Stocker dans le registre global pour openArtifact()
-                    artifactRegistry[id] = spec;
-                    const iconMap = {
-                        html: "web",
-                        markdown: "description",
-                        csv: "table_chart",
-                    };
-                    const icon = iconMap[spec.artifactType] || "article";
-                    const typeLabel = {
-                        html: "Document HTML",
-                        markdown: "Document Markdown",
-                        csv: "Données CSV",
-                    };
-                    return `
-            <div class="artifact-card">
-              <div class="artifact-card-header">
-                <div style="display:flex;align-items:center;gap:12px">
-                  <span class="material-symbols-outlined" style="color:#506071;font-size:22px">${icon}</span>
-                  <div>
-                    <div style="font-size:14px;font-weight:600;color:#1a1c1b;font-family:Manrope,sans-serif">${escapeHtml(spec.title)}</div>
-                    <div style="font-size:11px;color:#747878;font-family:Manrope,sans-serif;margin-top:2px">${typeLabel[spec.artifactType] || spec.artifactType.toUpperCase()}</div>
-                  </div>
-                </div>
-                <button class="artifact-open-btn" onclick="openArtifact('${id}')">Ouvrir</button>
-              </div>
-            </div>`;
-                }
-
-                return "";
-            }
-
-            /* ══════════════════════════════════════════
-         renderAssistantContent — pipeline complet
-      ══════════════════════════════════════════ */
-            function renderAssistantContent(text) {
-                const { text: processed, specs } = parseSpecials(text);
-                let html = marked.parse(processed, { gfm: true, breaks: true });
-
-                for (const [id, spec] of Object.entries(specs)) {
-                    html = html.replace(
-                        new RegExp(
-                            `<p>NUMERA_PLACEHOLDER_${id}_END<\\/p>|NUMERA_PLACEHOLDER_${id}_END`,
-                            "g",
-                        ),
-                        buildPlaceholderHTML(id, spec),
-                    );
-                }
-                return html;
-            }
-
-            /* ══════════════════════════════════════════
-         initCharts — instancie Chart.js
-      ══════════════════════════════════════════ */
-            function initCharts(container) {
-                container
-                    .querySelectorAll("canvas[data-chart-id]")
-                    .forEach((canvas) => {
-                        const id = canvas.dataset.chartId;
-                        if (chartInstances[id]) {
-                            try {
-                                chartInstances[id].destroy();
-                            } catch (_) {}
-                        }
-                        const type = canvas.dataset.chartType;
-                        const config = JSON.parse(
-                            decodeURIComponent(canvas.dataset.chartConfig),
-                        );
-                        const ctx = canvas.getContext("2d");
-                        const isPie = ["pie", "doughnut"].includes(type);
-
-                        chartInstances[id] = new Chart(ctx, {
-                            type,
-                            data: config,
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: false,
-                                plugins: {
-                                    legend: {
-                                        position: "bottom",
-                                        labels: {
-                                            font: { size: 12 },
-                                            padding: 16,
-                                        },
-                                    },
-                                },
-                                scales: isPie
-                                    ? {}
-                                    : {
-                                          x: {
-                                              grid: { color: "#e3e2e0" },
-                                              ticks: { font: { size: 11 } },
-                                          },
-                                          y: {
-                                              grid: { color: "#e3e2e0" },
-                                              ticks: {
-                                                  font: { size: 11 },
-                                                  callback: (v) =>
-                                                      v >= 1000
-                                                          ? Math.round(
-                                                                v / 1000,
-                                                            ) + "k"
-                                                          : v,
-                                              },
-                                          },
-                                      },
-                            },
-                        });
-                    });
-            }
-
-            /* ══════════════════════════════════════════
-         addMessage
-      ══════════════════════════════════════════ */
-            function addMessage(role, messageContent) {
-                const el = document.createElement("div");
-
-                if (role === "user") {
-                    el.className = "flex flex-col items-end";
-                    el.innerHTML = `
-            <div class="bg-surface-container-high text-on-surface px-5 py-3 rounded-2xl max-w-[85%] font-body-md">
-              ${escapeHtml(messageContent)}
-            </div>`;
-                } else {
-                    el.className = "flex flex-col gap-4";
-                    const renderedContent =
-                        renderAssistantContent(messageContent);
-                    el.innerHTML = `
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-lg" style="font-variation-settings:'FILL' 1">insights</span>
-              </div>
-              <span class="font-label-sm text-label-sm text-on-surface-variant">Numera Pro</span>
+        <!-- Quick actions grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+          <button onclick="sendQuick('Combien j ai gagné ce mois ?')" class="quick-action flex items-center gap-4 p-4 rounded-xl border border-surface-700/50 bg-surface-800/30 hover:bg-surface-800/60 hover:border-brand-500/30 transition-smooth text-left group">
+            <div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0 group-hover:bg-emerald-500/20 transition-smooth">
+              <span class="material-symbols-outlined text-emerald-400">trending_up</span>
             </div>
-            <div class="prose font-body-lg text-on-surface">
-              ${renderedContent}
-            </div>`;
-                    setTimeout(() => initCharts(el), 100);
-                }
+            <div>
+              <p class="text-sm font-semibold text-white">Mes revenus</p>
+              <p class="text-xs text-surface-500 mt-0.5">Chiffre d'affaires et résultat</p>
+            </div>
+          </button>
 
-                chatArea.appendChild(el);
-                scrollToBottom();
+          <button onclick="sendQuick('Montre mes transactions Mobile Money du mois')" class="quick-action flex items-center gap-4 p-4 rounded-xl border border-surface-700/50 bg-surface-800/30 hover:bg-surface-800/60 hover:border-brand-500/30 transition-smooth text-left group">
+            <div class="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center shrink-0 group-hover:bg-orange-500/20 transition-smooth">
+              <span class="material-symbols-outlined text-orange-400">smartphone</span>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-white">Mobile Money</p>
+              <p class="text-xs text-surface-500 mt-0.5">Wave, Orange Money, MTN</p>
+            </div>
+          </button>
+
+          <button onclick="sendQuick('Analyse ma trésorerie avec graphiques')" class="quick-action flex items-center gap-4 p-4 rounded-xl border border-surface-700/50 bg-surface-800/30 hover:bg-surface-800/60 hover:border-brand-500/30 transition-smooth text-left group">
+            <div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center shrink-0 group-hover:bg-blue-500/20 transition-smooth">
+              <span class="material-symbols-outlined text-blue-400">account_balance</span>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-white">Trésorerie</p>
+              <p class="text-xs text-surface-500 mt-0.5">Entrées, sorties et prévisions</p>
+            </div>
+          </button>
+
+          <button onclick="sendQuick('Quelles sont mes échéances fiscales à venir ?')" class="quick-action flex items-center gap-4 p-4 rounded-xl border border-surface-700/50 bg-surface-800/30 hover:bg-surface-800/60 hover:border-brand-500/30 transition-smooth text-left group">
+            <div class="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center shrink-0 group-hover:bg-red-500/20 transition-smooth">
+              <span class="material-symbols-outlined text-red-400">event_upcoming</span>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-white">Échéances fiscales</p>
+              <p class="text-xs text-surface-500 mt-0.5">TVA, BIC, CNSS, patente</p>
+            </div>
+          </button>
+
+          <button onclick="sendQuick('Quelle est la santé financière de mon entreprise ?')" class="quick-action flex items-center gap-4 p-4 rounded-xl border border-surface-700/50 bg-surface-800/30 hover:bg-surface-800/60 hover:border-brand-500/30 transition-smooth text-left group">
+            <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center shrink-0 group-hover:bg-purple-500/20 transition-smooth">
+              <span class="material-symbols-outlined text-purple-400">health_metrics</span>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-white">Santé financière</p>
+              <p class="text-xs text-surface-500 mt-0.5">Score, alertes et prévisions</p>
+            </div>
+          </button>
+
+          <button onclick="sendQuick('Génère un rapport financier HTML complet')" class="quick-action flex items-center gap-4 p-4 rounded-xl border border-surface-700/50 bg-surface-800/30 hover:bg-surface-800/60 hover:border-brand-500/30 transition-smooth text-left group">
+            <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center shrink-0 group-hover:bg-brand-500/20 transition-smooth">
+              <span class="material-symbols-outlined text-brand-400">summarize</span>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-white">Rapport complet</p>
+              <p class="text-xs text-surface-500 mt-0.5">Bilan, résultat, graphiques</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat area -->
+      <div id="chat-area" class="hidden max-w-[720px] w-full px-4 md:px-8 flex-col gap-6 py-6"></div>
+    </div>
+
+    <!-- ═══ INPUT BAR ═══ -->
+    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-white dark:from-surface-900 via-white/98 dark:via-surface-900/98 to-transparent pt-12 pb-4 md:pb-6 px-4 md:px-8 flex justify-center pointer-events-none safe-bottom">
+      <div class="max-w-[720px] w-full pointer-events-auto">
+        <div id="file-chips-area" class="hidden flex-wrap gap-2 mb-2 px-1"></div>
+        <div class="glass rounded-2xl shadow-2xl shadow-black/20 p-3 flex flex-col transition-smooth focus-within:border-brand-500/40 focus-within:shadow-brand-500/10">
+          <textarea id="chat-input" rows="1" placeholder="Posez votre question..." class="w-full bg-transparent border-none resize-none focus:ring-0 text-sm text-surface-900 dark:text-white placeholder:text-surface-400 dark:placeholder:text-surface-500 p-2 min-h-[44px] max-h-[160px] outline-none"></textarea>
+          <div class="flex items-center justify-between mt-1.5 pt-2 border-t border-surface-200/50 dark:border-surface-700/30">
+            <div class="flex items-center gap-1">
+              <button class="p-2 text-surface-500 hover:text-brand-400 hover:bg-brand-500/10 rounded-lg transition-smooth" title="Joindre un document" onclick="document.getElementById('file-input').click()">
+                <span class="material-symbols-outlined text-xl">attach_file</span>
+              </button>
+              <span class="text-[11px] text-surface-600 font-medium px-2">Numera Pro</span>
+            </div>
+            <button id="send-btn" onclick="sendMessage()" class="w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center hover:bg-brand-400 transition-smooth shadow-lg shadow-brand-500/25 disabled:opacity-30 disabled:shadow-none">
+              <span class="material-symbols-outlined text-lg">arrow_upward</span>
+            </button>
+          </div>
+        </div>
+        <p class="text-center mt-2.5 text-[10px] text-surface-600">Numera peut commettre des erreurs. Vérifiez les données sensibles.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ═══ ARTIFACT PANEL ═══ -->
+  <div id="artifact-panel">
+    <div id="artifact-backdrop" onclick="closeArtifact()"></div>
+    <div id="artifact-drawer">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-surface-800 shrink-0">
+        <span class="material-symbols-outlined text-brand-400">article</span>
+        <span id="artifact-drawer-title" class="flex-1 text-sm font-semibold text-white truncate">Artefact</span>
+        <button class="px-3 py-1.5 rounded-lg bg-surface-800 text-surface-300 text-xs font-semibold hover:bg-surface-700 transition-smooth flex items-center gap-1" onclick="downloadArtifact()">
+          <span class="material-symbols-outlined text-sm">download</span> Télécharger
+        </button>
+        <button class="p-1.5 rounded-lg text-surface-500 hover:text-white hover:bg-surface-800 transition-smooth" onclick="closeArtifact()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div id="artifact-body" class="flex-1 overflow-hidden"></div>
+    </div>
+  </div>
+
+  <input type="file" id="file-input" style="display:none" accept=".csv,.xlsx,.xls,.docx,.doc,.pdf,.txt,.png,.jpg,.jpeg,.webp" multiple>
+
+  <!-- ═══ JAVASCRIPT ═══ -->
+  <script>
+    const input = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+    const chatArea = document.getElementById('chat-area');
+    const contentEl = document.getElementById('content');
+
+    let isProcessing = false;
+    const conversationHistory = [];
+    const chartInstances = {};
+    const artifactRegistry = {};
+    const pendingFiles = [];
+    let currentArtifact = null;
+    let streamRawText = '';
+
+    /* ══ Theme ══ */
+    function toggleTheme() {
+      const html = document.documentElement;
+      const body = document.body;
+      const isDark = body.classList.contains('dark');
+      if (isDark) {
+        body.classList.remove('dark');
+        document.getElementById('theme-icon').textContent = 'dark_mode';
+        document.getElementById('theme-label').textContent = 'Mode sombre';
+        localStorage.setItem('numera-theme', 'light');
+      } else {
+        body.classList.add('dark');
+        document.getElementById('theme-icon').textContent = 'light_mode';
+        document.getElementById('theme-label').textContent = 'Mode clair';
+        localStorage.setItem('numera-theme', 'dark');
+      }
+    }
+
+    // Load saved theme
+    (function() {
+      const saved = localStorage.getItem('numera-theme');
+      if (saved === 'light') {
+        document.body.classList.remove('dark');
+        document.getElementById('theme-icon').textContent = 'dark_mode';
+        document.getElementById('theme-label').textContent = 'Mode sombre';
+      }
+    })();
+
+    /* ══ Company data ══ */
+    async function loadCompanyData() {
+      try {
+        const res = await fetch('/v1/data');
+        const data = await res.json();
+        document.getElementById('company-name').textContent = data.entreprise;
+        document.getElementById('welcome-title').textContent = `Bonjour — que puis-je analyser pour ${data.entreprise} ?`;
+
+        const ca = data.compte_resultat?.total_produits || 0;
+        const resultat = data.compte_resultat?.resultat_net || 0;
+        document.getElementById('kpi-ca').textContent = formatFCFA(ca);
+        document.getElementById('kpi-result').textContent = formatFCFA(resultat);
+      } catch {}
+    }
+
+    function formatFCFA(n) {
+      if (n >= 1e9) return (n/1e9).toFixed(1).replace('.',',') + ' Mrd';
+      if (n >= 1e6) return (n/1e6).toFixed(1).replace('.',',') + ' M';
+      if (n >= 1e3) return Math.round(n/1e3) + ' k';
+      return n.toLocaleString('fr-FR');
+    }
+
+    /* ══ Sidebar mobile ══ */
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('mobile-open');
+      document.getElementById('sidebar-backdrop').classList.remove('hidden');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('mobile-open');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+    }
+
+    /* ══ Parse specials ══ */
+    function parseSpecials(text) {
+      let idCounter = 0;
+      const specs = {};
+
+      text = text.replace(/<chart\s+type="([^"]+)"\s+title="([^"]*)">\s*([\s\S]*?)<\/chart>/g, (m, type, title, json) => {
+        const id = `chart_${Date.now()}_${idCounter++}`;
+        try { specs[id] = { kind:'chart', chartType:type, title, config:JSON.parse(json.trim()) }; }
+        catch { specs[id] = { kind:'chart-error' }; }
+        return `NUMERA_PH_${id}_END`;
+      });
+
+      text = text.replace(/<insight\s+type="([^"]+)">\s*([\s\S]*?)<\/insight>/g, (m, type, content) => {
+        const id = `insight_${Date.now()}_${idCounter++}`;
+        specs[id] = { kind:'insight', insightType:type, content:content.trim() };
+        return `NUMERA_PH_${id}_END`;
+      });
+
+      text = text.replace(/<artifact\s+type="([^"]+)"\s+title="([^"]*)">[\s\S]*?<\/artifact>/g, (m, type, title) => {
+        const id = `artifact_${Date.now()}_${idCounter++}`;
+        const content = m.replace(/^<artifact[^>]*>/, '').replace(/<\/artifact>$/, '').trim();
+        specs[id] = { kind:'artifact', artifactType:type, title, content };
+        return `NUMERA_PH_${id}_END`;
+      });
+
+      return { text, specs };
+    }
+
+    function buildPlaceholderHTML(id, spec) {
+      if (spec.kind === 'chart') {
+        const encoded = encodeURIComponent(JSON.stringify(spec.config));
+        return `<div class="my-4 p-5 rounded-xl border border-surface-700/50 bg-surface-800/30">
+          <p class="text-[11px] font-semibold text-surface-500 uppercase tracking-wider mb-3">${esc(spec.title)}</p>
+          <div style="position:relative;height:240px;">
+            <canvas data-chart-id="${id}" data-chart-type="${esc(spec.chartType)}" data-chart-config="${encoded}"></canvas>
+          </div>
+        </div>`;
+      }
+      if (spec.kind === 'chart-error') return `<div class="my-3 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-sm">Erreur graphique</div>`;
+      if (spec.kind === 'insight') {
+        const map = { success:{icon:'check_circle',bg:'bg-emerald-500/10',border:'border-emerald-500/20',color:'text-emerald-400'}, warning:{icon:'warning',bg:'bg-amber-500/10',border:'border-amber-500/20',color:'text-amber-400'}, danger:{icon:'error',bg:'bg-red-500/10',border:'border-red-500/20',color:'text-red-400'}, info:{icon:'info',bg:'bg-blue-500/10',border:'border-blue-500/20',color:'text-blue-400'} };
+        const s = map[spec.insightType] || map.info;
+        return `<div class="insight-card ${s.bg} border ${s.border} my-3">
+          <span class="material-symbols-outlined ${s.color} shrink-0 mt-0.5" style="font-variation-settings:'FILL' 1">${s.icon}</span>
+          <div class="text-sm text-surface-200">${marked.parseInline(spec.content)}</div>
+        </div>`;
+      }
+      if (spec.kind === 'artifact') {
+        artifactRegistry[id] = spec;
+        const icons = { html:'web', markdown:'description', csv:'table_chart' };
+        return `<div class="my-4 rounded-xl border border-surface-700/50 overflow-hidden animate-scale-in">
+          <div class="flex items-center justify-between p-4 bg-surface-800/50">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-brand-400">${icons[spec.artifactType]||'article'}</span>
+              <div><p class="text-sm font-semibold text-white">${esc(spec.title)}</p><p class="text-[11px] text-surface-500">${spec.artifactType.toUpperCase()}</p></div>
+            </div>
+            <button onclick="openArtifact('${id}')" class="px-4 py-2 rounded-lg bg-brand-500 text-white text-xs font-semibold hover:bg-brand-400 transition-smooth shadow-lg shadow-brand-500/20">Ouvrir</button>
+          </div>
+        </div>`;
+      }
+      return '';
+    }
+
+    function renderAssistantContent(text) {
+      const { text: processed, specs } = parseSpecials(text);
+      let html = marked.parse(processed, { gfm:true, breaks:true });
+      for (const [id, spec] of Object.entries(specs)) {
+        html = html.replace(new RegExp(`<p>NUMERA_PH_${id}_END</p>|NUMERA_PH_${id}_END`,'g'), buildPlaceholderHTML(id, spec));
+      }
+      return html;
+    }
+
+    function initCharts(container) {
+      container.querySelectorAll('canvas[data-chart-id]').forEach(canvas => {
+        const id = canvas.dataset.chartId;
+        if (chartInstances[id]) try { chartInstances[id].destroy(); } catch {}
+        const type = canvas.dataset.chartType;
+        const config = JSON.parse(decodeURIComponent(canvas.dataset.chartConfig));
+        const isPie = ['pie','doughnut'].includes(type);
+        chartInstances[id] = new Chart(canvas.getContext('2d'), {
+          type, data: config,
+          options: {
+            responsive:true, maintainAspectRatio:false,
+            plugins: { legend: { position:'bottom', labels: { color:'#94a3b8', font:{size:11}, padding:14 } } },
+            scales: isPie ? {} : {
+              x: { grid:{color:'#1e293b'}, ticks:{color:'#64748b',font:{size:10}} },
+              y: { grid:{color:'#1e293b'}, ticks:{color:'#64748b',font:{size:10}, callback:v=>v>=1e6?Math.round(v/1e6)+'M':v>=1e3?Math.round(v/1e3)+'k':v} }
             }
+          }
+        });
+      });
+    }
 
-            /* ══════════════════════════════════════════
-         createAIMessageBlock — crée le conteneur du message IA
-      ══════════════════════════════════════════ */
-            function createAIMessageBlock() {
-                const id = "msg_" + Date.now();
-                const el = document.createElement("div");
-                el.className = "flex flex-col gap-4";
-                el.id = id;
-                el.innerHTML = `
-                <div class="flex items-center gap-3">
-                  <div class="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-lg" style="font-variation-settings:'FILL' 1">insights</span>
-                  </div>
-                  <span class="font-label-sm text-label-sm text-on-surface-variant">Numera Pro</span>
-                </div>
-                <div class="thinking-block" id="thinking-${id}">
-                  <button class="thinking-toggle" onclick="toggleThinking('${id}')">
-                    <span class="material-symbols-outlined spin" id="think-icon-${id}" style="font-size:18px;color:#506071;flex-shrink:0">autorenew</span>
-                    <span id="think-label-${id}" style="flex:1">Réflexion en cours…</span>
-                    <span class="material-symbols-outlined" style="font-size:18px;color:#747878">expand_more</span>
-                  </button>
-                  <div class="thinking-steps" id="steps-${id}"></div>
-                </div>
-                <div class="prose font-body-lg text-on-surface" id="content-${id}"></div>`;
-                chatArea.appendChild(el);
-                scrollToBottom();
-                return id;
+    /* ══ Messages ══ */
+    function addMessage(role, text) {
+      const el = document.createElement('div');
+      el.className = 'animate-slide-up';
+      if (role === 'user') {
+        el.innerHTML = `<div class="flex justify-end"><div class="max-w-[85%] px-4 py-3 rounded-2xl bg-brand-500/15 border border-brand-500/20 text-sm text-surface-100">${esc(text)}</div></div>`;
+      } else {
+        el.innerHTML = `<div class="flex flex-col gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-white text-sm" style="font-variation-settings:'FILL' 1">insights</span>
+            </div>
+            <span class="text-[11px] font-semibold text-surface-500">Numera</span>
+          </div>
+          <div class="prose text-sm text-surface-300 pl-10">${renderAssistantContent(text)}</div>
+        </div>`;
+        setTimeout(() => initCharts(el), 120);
+      }
+      chatArea.appendChild(el);
+      scrollToBottom();
+    }
+
+    function createAIMessageBlock() {
+      const id = 'msg_' + Date.now();
+      const el = document.createElement('div');
+      el.className = 'animate-slide-up flex flex-col gap-3';
+      el.id = id;
+      el.innerHTML = `
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-white text-sm" style="font-variation-settings:'FILL' 1">insights</span>
+          </div>
+          <span class="text-[11px] font-semibold text-surface-500">Numera</span>
+        </div>
+        <div class="pl-10">
+          <div class="thinking-block" id="thinking-${id}">
+            <button class="thinking-toggle" onclick="toggleThinking('${id}')">
+              <span class="material-symbols-outlined spin text-brand-400" id="think-icon-${id}" style="font-size:16px">sync</span>
+              <span id="think-label-${id}" class="flex-1 text-xs">Réflexion...</span>
+              <span class="material-symbols-outlined text-surface-600" style="font-size:16px">expand_more</span>
+            </button>
+            <div class="thinking-steps" id="steps-${id}"></div>
+          </div>
+          <div class="prose text-sm text-surface-300 mt-3" id="content-${id}"></div>
+        </div>`;
+      chatArea.appendChild(el);
+      scrollToBottom();
+      return id;
+    }
+
+    function toggleThinking(id) { document.getElementById('thinking-'+id)?.classList.toggle('collapsed'); }
+
+    function addThinkingStep(msgId, name, label) {
+      const steps = document.getElementById('steps-'+msgId);
+      if (!steps) return;
+      const el = document.createElement('div');
+      el.className = 'thinking-step pending';
+      el.id = 'step-'+msgId+'-'+name;
+      el.innerHTML = `<span class="material-symbols-outlined step-icon spin text-brand-400" style="font-size:16px">sync</span><span class="text-xs">${esc(label)}</span>`;
+      steps.appendChild(el);
+      scrollToBottom();
+    }
+
+    function markStepDone(msgId, name) {
+      const el = document.getElementById('step-'+msgId+'-'+name);
+      if (!el) return;
+      el.classList.replace('pending','done');
+      const icon = el.querySelector('.step-icon');
+      if (icon) { icon.textContent = 'check_circle'; icon.classList.remove('spin'); icon.style.color = '#10b981'; }
+    }
+
+    function finishThinking(msgId, toolCount) {
+      const icon = document.getElementById('think-icon-'+msgId);
+      const label = document.getElementById('think-label-'+msgId);
+      const block = document.getElementById('thinking-'+msgId);
+      if (icon) { icon.textContent = 'check_circle'; icon.classList.remove('spin'); icon.style.color = '#10b981'; }
+      if (label) label.textContent = toolCount + ' source' + (toolCount>1?'s':'') + ' consultée' + (toolCount>1?'s':'');
+      if (block) setTimeout(() => block.classList.add('collapsed'), 800);
+    }
+
+    function appendStreamChunk(msgId, chunk) {
+      streamRawText += chunk;
+      const el = document.getElementById('content-'+msgId);
+      if (!el) return;
+      el.innerHTML = '<span class="text-surface-300">' + esc(streamRawText) + '</span><span class="stream-cursor"></span>';
+      scrollToBottom();
+    }
+
+    function finalizeStreamedContent(msgId) {
+      const el = document.getElementById('content-'+msgId);
+      if (!el) return;
+      el.innerHTML = renderAssistantContent(streamRawText);
+      setTimeout(() => initCharts(el), 120);
+      scrollToBottom();
+    }
+
+    /* ══ Chat actions ══ */
+    function clearChat() {
+      for (const id of Object.keys(chartInstances)) { try { chartInstances[id].destroy(); } catch {} delete chartInstances[id]; }
+      conversationHistory.length = 0;
+      chatArea.innerHTML = '';
+      chatArea.classList.add('hidden'); chatArea.classList.remove('flex');
+      document.getElementById('welcome-state').classList.remove('hidden');
+      input.value = ''; input.style.height = 'auto'; input.focus();
+      closeSidebar();
+    }
+
+    function sendQuick(text) {
+      input.value = text;
+      sendMessage();
+      closeSidebar();
+    }
+
+    /* ══ Artifacts ══ */
+    function openArtifact(id) {
+      const spec = artifactRegistry[id]; if (!spec) return;
+      currentArtifact = spec;
+      document.getElementById('artifact-drawer-title').textContent = spec.title;
+      const body = document.getElementById('artifact-body');
+      body.innerHTML = '';
+      if (spec.artifactType === 'html') {
+        const iframe = document.createElement('iframe');
+        iframe.sandbox = 'allow-scripts allow-same-origin';
+        iframe.srcdoc = spec.content;
+        iframe.style.cssText = 'width:100%;height:100%;border:none';
+        body.appendChild(iframe);
+      } else if (spec.artifactType === 'markdown') {
+        const div = document.createElement('div');
+        div.className = 'prose p-6 overflow-y-auto h-full';
+        div.innerHTML = marked.parse(spec.content, {gfm:true,breaks:true});
+        body.appendChild(div);
+      } else if (spec.artifactType === 'csv') {
+        const lines = spec.content.split('\n').filter(l=>l.trim());
+        const sep = lines[0]?.includes(';') ? ';' : ',';
+        const headers = lines[0]?.split(sep).map(h=>h.replace(/^"|"$/g,'').trim()) || [];
+        const rows = lines.slice(1).map(l=>l.split(sep).map(v=>v.replace(/^"|"$/g,'').trim()));
+        const div = document.createElement('div');
+        div.className = 'overflow-auto h-full p-4';
+        div.innerHTML = `<table class="w-full text-xs font-mono"><thead><tr>${headers.map(h=>`<th class="bg-surface-800 p-2 text-left text-brand-300 font-semibold sticky top-0">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="border-b border-surface-800 hover:bg-surface-800/50">${r.map(c=>`<td class="p-2 text-surface-300">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        body.appendChild(div);
+      }
+      document.getElementById('artifact-panel').classList.add('open');
+    }
+
+    function closeArtifact() { document.getElementById('artifact-panel').classList.remove('open'); }
+
+    function downloadArtifact() {
+      if (!currentArtifact) return;
+      const ext = {html:'.html',markdown:'.md',csv:'.csv'}[currentArtifact.artifactType]||'.txt';
+      const blob = new Blob([currentArtifact.content], {type:'text/plain'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (currentArtifact.title||'artefact').replace(/[^a-z0-9_\-]/gi,'_') + ext;
+      a.click(); URL.revokeObjectURL(a.href);
+    }
+
+    /* ══ File upload ══ */
+    document.getElementById('file-input').addEventListener('change', async function() {
+      for (const file of this.files) await attachFile(file);
+      this.value = '';
+    });
+
+    async function attachFile(file) {
+      const area = document.getElementById('file-chips-area');
+      area.classList.remove('hidden'); area.classList.add('flex');
+      const chip = document.createElement('div');
+      chip.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-800 border border-surface-700 text-xs text-surface-300 animate-scale-in';
+      chip.innerHTML = `<span class="material-symbols-outlined text-sm">attach_file</span>${esc(file.name)}<button onclick="removeFile('${esc(file.name)}',this.parentElement)" class="text-surface-500 hover:text-red-400 ml-1">×</button>`;
+      area.appendChild(chip);
+
+      const base64 = await new Promise(r => { const rd = new FileReader(); rd.onload = e => r(e.target.result.split(',')[1]); rd.readAsDataURL(file); });
+      try {
+        const res = await fetch('/v1/upload', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:file.name,mimeType:file.type,content:base64}) });
+        const data = await res.json();
+        pendingFiles.push({filename:file.name, parsed:data});
+        chip.style.borderColor = '#10b981';
+      } catch { chip.style.borderColor = '#ef4444'; }
+    }
+
+    function removeFile(name, el) {
+      const idx = pendingFiles.findIndex(f=>f.filename===name);
+      if (idx!==-1) pendingFiles.splice(idx,1);
+      el?.remove();
+      const area = document.getElementById('file-chips-area');
+      if (!area.children.length) { area.classList.add('hidden'); area.classList.remove('flex'); }
+    }
+
+    function buildFileContext() {
+      if (!pendingFiles.length) return '';
+      const parts = pendingFiles.map(f => {
+        const d = f.parsed;
+        if (d.error) return `[Fichier: ${f.filename} — Erreur: ${d.error}]`;
+        if (d.type==='csv') return `[CSV: ${f.filename} — ${d.row_count} lignes\n${JSON.stringify(d.rows?.slice(0,5))}]`;
+        if (d.type==='xlsx') return `[Excel: ${f.filename}\n${JSON.stringify(d.sheets)}]`.slice(0,8000);
+        if (d.type==='pdf'||d.type==='docx'||d.type==='text') return `[${d.type.toUpperCase()}: ${f.filename}\n${d.text?.slice(0,6000)}]`;
+        if (d.type==='image') return `[Image: ${f.filename} (${d.size_kb}KB)]`;
+        return `[Fichier: ${f.filename}]`;
+      });
+      return '\n\n---\n**Documents joints:**\n' + parts.join('\n\n');
+    }
+
+    /* ══ Send message ══ */
+    async function sendMessage() {
+      const text = input.value.trim();
+      if (!text || isProcessing) return;
+      isProcessing = true;
+
+      document.getElementById('welcome-state').classList.add('hidden');
+      chatArea.classList.remove('hidden'); chatArea.classList.add('flex');
+
+      const fileCtx = buildFileContext();
+      conversationHistory.push({ role:'user', content: text + fileCtx });
+      pendingFiles.length = 0;
+      const area = document.getElementById('file-chips-area');
+      area.innerHTML = ''; area.classList.add('hidden'); area.classList.remove('flex');
+
+      addMessage('user', text);
+      input.value = ''; input.style.height = 'auto';
+      sendBtn.disabled = true;
+
+      const msgId = createAIMessageBlock();
+      streamRawText = '';
+      let fullText = '', toolCount = 0, thinkingFinished = false;
+
+      try {
+        const res = await fetch('/v1/chat/stream', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ model:'numera-pro', messages: conversationHistory.slice(-20) })
+        });
+        if (!res.ok) throw new Error('HTTP '+res.status);
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '';
+
+        while (true) {
+          const {done, value} = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, {stream:true});
+          const lines = buf.split('\n'); buf = lines.pop();
+
+          for (const line of lines) {
+            if (!line.startsWith('data:')) continue;
+            let ev; try { ev = JSON.parse(line.slice(5).trim()); } catch { continue; }
+            switch (ev.type) {
+              case 'tool_call': addThinkingStep(msgId, ev.name, ev.label||ev.name); toolCount++; break;
+              case 'tool_done': markStepDone(msgId, ev.name); break;
+              case 'text_delta':
+                if (!thinkingFinished) { finishThinking(msgId, toolCount); thinkingFinished = true; }
+                fullText += ev.content; appendStreamChunk(msgId, ev.content); break;
+              case 'done':
+                if (!thinkingFinished) { const b=document.getElementById('thinking-'+msgId); if(b)b.remove(); }
+                conversationHistory.push({role:'assistant',content:fullText});
+                finalizeStreamedContent(msgId); break;
+              case 'error':
+                if (!thinkingFinished) { const b=document.getElementById('thinking-'+msgId); if(b)b.remove(); }
+                const cel = document.getElementById('content-'+msgId);
+                if(cel) cel.innerHTML = `<div class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-sm">${esc(ev.message)}</div>`;
+                break;
             }
+          }
+        }
+      } catch(e) {
+        const b=document.getElementById('thinking-'+msgId); if(b)b.remove();
+        const el=document.getElementById('content-'+msgId);
+        if(el) el.innerHTML = `<div class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-sm">Erreur de connexion — Vérifiez que le serveur est lancé.</div>`;
+      }
 
-            function toggleThinking(id) {
-                const b = document.getElementById("thinking-" + id);
-                if (b) b.classList.toggle("collapsed");
-            }
+      isProcessing = false; sendBtn.disabled = false; input.focus();
+    }
 
-            function addThinkingStep(msgId, name, label) {
-                const steps = document.getElementById("steps-" + msgId);
-                if (!steps) return;
-                const el = document.createElement("div");
-                el.className = "thinking-step pending";
-                el.id = "step-" + msgId + "-" + name;
-                el.innerHTML = `
-                <span class="material-symbols-outlined step-icon spin" style="color:#506071">database</span>
-                <span>${escapeHtml(label)}</span>`;
-                steps.appendChild(el);
-                scrollToBottom();
-            }
+    /* ══ Utils ══ */
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function scrollToBottom() { contentEl.scrollTo({top:contentEl.scrollHeight, behavior:'smooth'}); }
 
-            function markStepDone(msgId, name) {
-                const el = document.getElementById(
-                    "step-" + msgId + "-" + name,
-                );
-                if (!el) return;
-                el.classList.replace("pending", "done");
-                const icon = el.querySelector(".step-icon");
-                if (icon) {
-                    icon.textContent = "check_circle";
-                    icon.classList.remove("spin");
-                }
-            }
+    /* ══ Init ══ */
+    input.addEventListener('input', function() { this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,160)+'px'; });
+    input.addEventListener('keydown', e => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
 
-            function finishThinking(msgId, toolCount) {
-                const icon = document.getElementById("think-icon-" + msgId);
-                const label = document.getElementById("think-label-" + msgId);
-                const block = document.getElementById("thinking-" + msgId);
-                if (icon) {
-                    icon.textContent = "check_circle";
-                    icon.classList.remove("spin");
-                    icon.style.color = "#add461";
-                }
-                if (label)
-                    label.textContent =
-                        toolCount +
-                        " source" +
-                        (toolCount > 1 ? "s" : "") +
-                        " consultée" +
-                        (toolCount > 1 ? "s" : "");
-                if (block)
-                    setTimeout(() => block.classList.add("collapsed"), 600);
-            }
+    // PWA registration
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
 
-            function appendStreamChunk(msgId, chunk) {
-                streamRawText += chunk;
-                const el = document.getElementById("content-" + msgId);
-                if (!el) return;
-                el.innerHTML =
-                    "<span>" +
-                    escapeHtml(streamRawText) +
-                    '</span><span class="stream-cursor"></span>';
-                scrollToBottom();
-            }
-
-            function finalizeStreamedContent(msgId) {
-                const el = document.getElementById("content-" + msgId);
-                if (!el) return;
-                el.innerHTML = renderAssistantContent(streamRawText);
-                setTimeout(() => initCharts(el), 120);
-                scrollToBottom();
-            }
-
-            /* ══════════════════════════════════════════
-         clearChat
-      ══════════════════════════════════════════ */
-            function clearChat() {
-                // Détruire les instances Chart.js
-                for (const id of Object.keys(chartInstances)) {
-                    try {
-                        chartInstances[id].destroy();
-                    } catch (_) {}
-                    delete chartInstances[id];
-                }
-                conversationHistory.length = 0;
-                chatArea.innerHTML = "";
-                chatArea.classList.add("hidden");
-                chatArea.classList.remove("flex");
-                document
-                    .getElementById("welcome-state")
-                    .classList.remove("hidden");
-                input.value = "";
-                input.style.height = "auto";
-                input.focus();
-            }
-
-            /* ══════════════════════════════════════════
-         sendQuick
-      ══════════════════════════════════════════ */
-            function sendQuick(text) {
-                input.value = text;
-                input.style.height = "auto";
-                input.style.height = Math.min(input.scrollHeight, 200) + "px";
-                sendMessage();
-            }
-
-            /* ══════════════════════════════════════════
-         ARTIFACT FUNCTIONS
-      ══════════════════════════════════════════ */
-            function openArtifact(id) {
-                const spec = artifactRegistry[id];
-                if (!spec) return;
-                currentArtifact = spec;
-
-                document.getElementById("artifact-drawer-title").textContent =
-                    spec.title;
-
-                const body = document.getElementById("artifact-body");
-                body.innerHTML = "";
-
-                if (spec.artifactType === "html") {
-                    const iframe = document.createElement("iframe");
-                    iframe.sandbox = "allow-scripts allow-same-origin";
-                    iframe.srcdoc = spec.content;
-                    body.appendChild(iframe);
-                } else if (spec.artifactType === "markdown") {
-                    const div = document.createElement("div");
-                    div.className = "artifact-md-view prose";
-                    div.innerHTML = marked.parse(spec.content, {
-                        gfm: true,
-                        breaks: true,
-                    });
-                    body.appendChild(div);
-                } else if (spec.artifactType === "csv") {
-                    const lines = spec.content
-                        .split("\n")
-                        .filter((l) => l.trim());
-                    const sep = lines[0]?.includes(";") ? ";" : ",";
-                    const headers =
-                        lines[0]
-                            ?.split(sep)
-                            .map((h) => h.replace(/^"|"$/g, "").trim()) || [];
-                    const rows = lines
-                        .slice(1)
-                        .map((l) =>
-                            l
-                                .split(sep)
-                                .map((v) => v.replace(/^"|"$/g, "").trim()),
-                        );
-                    const wrapper = document.createElement("div");
-                    wrapper.className = "artifact-csv-view";
-                    const table = document.createElement("table");
-                    table.innerHTML = `<thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
-          <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
-                    wrapper.appendChild(table);
-                    body.appendChild(wrapper);
-                } else {
-                    body.innerHTML = `<div class="artifact-md-view prose">${escapeHtml(spec.content)}</div>`;
-                }
-
-                document.getElementById("artifact-panel").classList.add("open");
-            }
-
-            function closeArtifact() {
-                document
-                    .getElementById("artifact-panel")
-                    .classList.remove("open");
-            }
-
-            function downloadArtifact() {
-                if (!currentArtifact) return;
-                const extMap = { html: ".html", markdown: ".md", csv: ".csv" };
-                const ext = extMap[currentArtifact.artifactType] || ".txt";
-                const mime =
-                    currentArtifact.artifactType === "html"
-                        ? "text/html"
-                        : currentArtifact.artifactType === "csv"
-                          ? "text/csv"
-                          : "text/markdown";
-                const blob = new Blob([currentArtifact.content], {
-                    type: mime,
-                });
-                const a = document.createElement("a");
-                a.href = URL.createObjectURL(blob);
-                a.download =
-                    (currentArtifact.title || "artefact").replace(
-                        /[^a-z0-9_\-]/gi,
-                        "_",
-                    ) + ext;
-                a.click();
-                URL.revokeObjectURL(a.href);
-            }
-
-            /* ══════════════════════════════════════════
-         FILE UPLOAD
-      ══════════════════════════════════════════ */
-            function initFileUpload() {
-                const fileInput = document.getElementById("file-input");
-                const chipsArea = document.getElementById("file-chips-area");
-
-                fileInput.addEventListener("change", async () => {
-                    for (const file of fileInput.files) {
-                        await attachFile(file);
-                    }
-                    fileInput.value = "";
-                });
-
-                // Placer chipsArea à l'intérieur du glass-panel, au-dessus du textarea
-                const glasspanel = document.querySelector(".glass-panel");
-                if (glasspanel) {
-                    glasspanel.insertBefore(chipsArea, glasspanel.firstChild);
-                }
-            }
-
-            async function attachFile(file) {
-                const chipsArea = document.getElementById("file-chips-area");
-                chipsArea.style.display = "flex";
-
-                const chip = document.createElement("div");
-                chip.className = "file-chip";
-                chip.innerHTML = `
-          <span class="material-symbols-outlined" style="font-size:14px">attach_file</span>
-          <span>${escapeHtml(file.name)}</span>
-          <button class="file-chip-remove" onclick="removeFile('${escapeHtml(file.name)}', this.closest('.file-chip'))">×</button>`;
-                chipsArea.appendChild(chip);
-
-                // Lire le fichier en base64 et uploader
-                const base64 = await new Promise((resolve) => {
-                    const reader = new FileReader();
-                    reader.onload = (e) =>
-                        resolve(e.target.result.split(",")[1]);
-                    reader.readAsDataURL(file);
-                });
-
-                try {
-                    const res = await fetch("/v1/upload", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            filename: file.name,
-                            mimeType: file.type,
-                            content: base64,
-                        }),
-                    });
-                    const data = await res.json();
-                    pendingFiles.push({ filename: file.name, parsed: data });
-                    chip.style.borderColor = "#10b981";
-                } catch {
-                    chip.style.borderColor = "#ef4444";
-                    chip.title = "Erreur d'upload";
-                }
-            }
-
-            function removeFile(name, chipEl) {
-                const idx = pendingFiles.findIndex((f) => f.filename === name);
-                if (idx !== -1) pendingFiles.splice(idx, 1);
-                chipEl?.remove();
-                const chipsArea = document.getElementById("file-chips-area");
-                if (chipsArea && chipsArea.children.length === 0) {
-                    chipsArea.style.display = "none";
-                }
-            }
-
-            function buildFileContext() {
-                if (pendingFiles.length === 0) return "";
-                const parts = pendingFiles.map((f) => {
-                    const d = f.parsed;
-                    if (d.error)
-                        return `[Fichier: ${f.filename} — Erreur: ${d.error}]`;
-                    if (d.type === "csv")
-                        return `[Fichier CSV: ${f.filename} — ${d.row_count} lignes, colonnes: ${d.headers?.join(", ")}\nPremières lignes:\n${JSON.stringify(d.rows?.slice(0, 5))}]`;
-                    if (d.type === "xlsx")
-                        return `[Fichier Excel: ${f.filename} — Feuilles: ${d.sheet_names?.join(", ")}\nDonnées:\n${JSON.stringify(d.sheets)}]`.slice(
-                            0,
-                            8000,
-                        );
-                    if (
-                        d.type === "pdf" ||
-                        d.type === "docx" ||
-                        d.type === "text"
-                    )
-                        return `[Fichier ${d.type.toUpperCase()}: ${f.filename}\n${d.text?.slice(0, 6000)}]`;
-                    if (d.type === "image")
-                        return `[Image: ${f.filename} (${d.size_kb} KB) — format base64 disponible pour analyse visuelle]`;
-                    return `[Fichier: ${f.filename}]`;
-                });
-                return "\n\n---\n**Documents joints :**\n" + parts.join("\n\n");
-            }
-
-            /* ══════════════════════════════════════════
-         sendMessage
-      ══════════════════════════════════════════ */
-            async function sendMessage() {
-                const text = input.value.trim();
-                if (!text || isProcessing) return;
-                isProcessing = true;
-
-                // Transition bienvenue → chat
-                document
-                    .getElementById("welcome-state")
-                    .classList.add("hidden");
-                chatArea.classList.remove("hidden");
-                chatArea.classList.add("flex");
-
-                const fileCtx = buildFileContext();
-                const fullContent = text + fileCtx;
-                conversationHistory.push({
-                    role: "user",
-                    content: fullContent,
-                });
-                // Vider les fichiers attachés après envoi
-                pendingFiles.length = 0;
-                document.getElementById("file-chips-area").innerHTML = "";
-                document.getElementById("file-chips-area").style.display =
-                    "none";
-                addMessage("user", text);
-                input.value = "";
-                input.style.height = "auto";
-                sendBtn.disabled = true;
-
-                // Créer le bloc IA avec section Réflexion
-                const msgId = createAIMessageBlock();
-                streamRawText = "";
-                let fullText = "";
-                let toolCount = 0;
-                let thinkingFinished = false;
-
-                try {
-                    const res = await fetch("/v1/chat/stream", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            model: "numera-pro",
-                            messages: conversationHistory.slice(-20),
-                        }),
-                    });
-
-                    if (!res.ok) throw new Error("HTTP " + res.status);
-
-                    const reader = res.body.getReader();
-                    const decoder = new TextDecoder();
-                    let lineBuffer = "";
-
-                    while (true) {
-                        const { done, value } = await reader.read();
-                        if (done) break;
-
-                        lineBuffer += decoder.decode(value, { stream: true });
-                        const lines = lineBuffer.split("\n");
-                        lineBuffer = lines.pop();
-
-                        for (const line of lines) {
-                            if (!line.startsWith("data:")) continue;
-                            const raw = line.slice(5).trim();
-                            let event;
-                            try {
-                                event = JSON.parse(raw);
-                            } catch (_) {
-                                continue;
-                            }
-
-                            switch (event.type) {
-                                case "tool_call":
-                                    addThinkingStep(
-                                        msgId,
-                                        event.name,
-                                        event.label || event.name,
-                                    );
-                                    toolCount++;
-                                    break;
-
-                                case "tool_done":
-                                    markStepDone(msgId, event.name);
-                                    break;
-
-                                case "text_delta":
-                                    if (!thinkingFinished) {
-                                        finishThinking(msgId, toolCount);
-                                        thinkingFinished = true;
-                                    }
-                                    fullText += event.content;
-                                    appendStreamChunk(msgId, event.content);
-                                    break;
-
-                                case "done":
-                                    if (!thinkingFinished) {
-                                        // Aucun outil appelé — supprimer la section réflexion
-                                        const block = document.getElementById(
-                                            "thinking-" + msgId,
-                                        );
-                                        if (block) block.remove();
-                                    }
-                                    conversationHistory.push({
-                                        role: "assistant",
-                                        content: fullText,
-                                    });
-                                    finalizeStreamedContent(msgId);
-                                    break;
-
-                                case "error":
-                                    if (!thinkingFinished) {
-                                        const block = document.getElementById(
-                                            "thinking-" + msgId,
-                                        );
-                                        if (block) block.remove();
-                                    }
-                                    {
-                                        const el = document.getElementById(
-                                            "content-" + msgId,
-                                        );
-                                        if (el)
-                                            el.innerHTML =
-                                                '<p class="text-error">❌ ' +
-                                                escapeHtml(event.message) +
-                                                "</p>";
-                                    }
-                                    break;
-                            }
-                        }
-                    }
-                } catch (e) {
-                    const block = document.getElementById("thinking-" + msgId);
-                    if (block) block.remove();
-                    const el = document.getElementById("content-" + msgId);
-                    if (el)
-                        el.innerHTML =
-                            "<p>❌ <strong>Erreur de connexion</strong> — Vérifiez que <code>node server.js</code> est lancé sur le port 3002.</p>";
-                }
-
-                isProcessing = false;
-                sendBtn.disabled = false;
-                input.focus();
-            }
-
-            /* ══════════════════════════════════════════
-         Utilitaires
-      ══════════════════════════════════════════ */
-            function escapeHtml(str) {
-                return str
-                    .replace(/&/g, "&amp;")
-                    .replace(/</g, "&lt;")
-                    .replace(/>/g, "&gt;")
-                    .replace(/"/g, "&quot;")
-                    .replace(/'/g, "&#39;");
-            }
-
-            function scrollToBottom() {
-                content.scrollTo({
-                    top: content.scrollHeight,
-                    behavior: "smooth",
-                });
-            }
-
-            /* ══════════════════════════════════════════
-         Initialisation
-      ══════════════════════════════════════════ */
-
-            // Auto-resize textarea
-            input.addEventListener("input", function () {
-                this.style.height = "auto";
-                this.style.height = Math.min(this.scrollHeight, 200) + "px";
-            });
-
-            // Envoi au Enter (sans Shift)
-            input.addEventListener("keydown", (e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    sendMessage();
-                }
-            });
-
-            // Charger les données de l'entreprise au démarrage
-            initFileUpload();
-            loadCompanyData().catch(() => {});
-
-            input.focus();
-        </script>
-    </body>
+    loadCompanyData();
+    input.focus();
+  </script>
+</body>
 </html>

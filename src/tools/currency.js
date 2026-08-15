@@ -7,12 +7,12 @@ const DEFINITIONS = [
     type: "function",
     function: {
       name: "convert_to_fcfa",
-      description: "Convertit un montant d une devise vers le FCFA (XOF). Taux fixe BCEAO pour l EUR, approximatifs pour les autres.",
+      description: "Convertit un montant d une devise vers le FCFA (XOF). Taux fixe BCEAO pour l EUR, approximatifs pour les autres. Supporte : EUR, USD, GBP, CHF, MAD, XAF, GHS, NGN, GNF, CDF, MGA, KES, TZS, RWF, MRU, CVE.",
       parameters: {
         type: "object",
         properties: {
           amount       : { type: "number", description: "Montant a convertir" },
-          from_currency: { type: "string", description: "Devise source : EUR, USD, GBP, CHF, MAD. Defaut : EUR" },
+          from_currency: { type: "string", description: "Devise source (EUR, USD, GBP, CHF, MAD, XAF, GHS, NGN, GNF, CDF, MGA, KES, TZS, RWF, MRU, CVE). Defaut : EUR" },
         },
         required: ["amount"],
       },
